@@ -347,6 +347,9 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
 
     test_result->exit_code = child_exit_code;
     test_result->error_code = stdout_output.error_code;
+    if (test_result->error_code == ERROR_CODE_NONE && this_test->expected_stderr != NULL) {
+        test_result->error_code = stderr_output.error_code;
+    }
 
     /* store stderr for debugging display */
     if (stderr_output.len > 0) {

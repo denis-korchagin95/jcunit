@@ -1,0 +1,70 @@
+@test("It should show an error on too long stdout")
+@given("file")
+
+@@test("test")
+@@given("none")
+@@whenRun("./testers/print-bytes.sh", args="1 200000")
+@@expectOutput("stdout")
+
+@@endtest
+
+@whenRun("./testers/print-summary.sh")
+@expectOutput("stdout")
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should show an error on endless stdout")
+@given("file")
+
+@@test("test")
+@@given("none")
+@@whenRun("/usr/bin/yes")
+@@expectOutput("stdout")
+
+@@endtest
+
+@whenRun("./testers/print-summary.sh")
+@expectOutput("stdout")
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should show an error on too long expected stderr")
+@given("file")
+
+@@test("test")
+@@given("none")
+@@whenRun("./testers/print-bytes.sh", args="2 200000")
+@@expectOutput("stderr")
+x
+@@endtest
+
+@whenRun("./testers/print-summary.sh")
+@expectOutput("stdout")
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should fail on non-zero exit code with too long stderr")
+@given("file")
+
+@@test("test")
+@@given("none")
+@@whenRun("./testers/print-bytes.sh", args="2 9000 1")
+@@expectOutput("stdout")
+
+@@endtest
+
+@whenRun("./testers/print-summary.sh")
+@expectOutput("stdout")
+Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
+
+@endtest
+
+@test("It should ignore too long stderr of a successful program")
+@given("none")
+@whenRun("./testers/print-bytes.sh", args="2 200000")
+@expectOutput("stdout")
+
+@endtest
