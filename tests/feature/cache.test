@@ -119,3 +119,20 @@ OK, but some tests were skipped or incomplete!
 Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 
 @endtest
+
+@test("It should keep all files in the cache")
+@whenRun("./testers/cached-files.sh")
+@expectOutput("stdout")
+all files: 1100
+after the run of one file: 1100
+after the removal of one file and the change of another: 1099
+
+@endtest
+
+@test("It should not write the cache file when nothing has changed")
+@whenRun("./testers/unchanged-cache.sh")
+@expectOutput("stdout")
+the same file: not written
+another file: written
+
+@endtest

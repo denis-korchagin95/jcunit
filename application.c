@@ -137,17 +137,12 @@ void read_suites(
 ) {
     int use_cache = !(application_context->options & OPTION_NO_CACHE);
     struct cache_store * store = NULL;
-    struct cache_store * save_store = NULL;
     unsigned int i = 0;
-
-    *out_cache_store = NULL;
 
     if (use_cache) {
         cache_init();
         cache_set_owner_pid();
         store = cache_load(CACHE_FILENAME);
-        save_store = cache_alloc(sizeof(struct cache_store));
-        memset(save_store, 0, sizeof(struct cache_store));
     }
 
     test_suites->suites_count = slist_count(sources);
@@ -158,19 +153,19 @@ void read_suites(
     slist_foreach_safe(iterator, sources, {
         struct source * source = list_get_owner(iterator, struct source, list_entry);
         struct test_suite * suite = NULL;
-        if (use_cache && store != NULL) {
+        if (store != NULL) {
             suite = cache_lookup(store, source);
         }
         if (suite == NULL) {
             suite = compile_test_suite(source);
-        }
-        if (use_cache && save_store != NULL) {
-            cache_update(save_store, source->filename, suite);
+            if (store != NULL) {
+                cache_update(store, source, suite);
+            }
         }
         test_suites->suites[i++] = suite;
     });
 
-    *out_cache_store = save_store;
+    *out_cache_store = store;
 }
 
 void save_and_free_cache(struct cache_store * store)
