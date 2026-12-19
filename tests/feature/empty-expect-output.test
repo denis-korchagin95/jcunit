@@ -1,0 +1,61 @@
+@test("It should fail on any output when the expected one has no content")
+@given("file", filename="some-test.test")
+
+@@test("Unexpected stdout")
+@@given("none")
+@@whenRun("/bin/echo", args="hello")
+@@expectOutput("stdout")
+@@endtest
+
+@@test("Unexpected stderr")
+@@given("none")
+@@whenRun("./testers/print-to-stderr.sh", args="oops")
+@@expectOutput("stderr")
+@@endtest
+
+@@test("Unexpected empty line")
+@@given("none")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/jcunit")
+@expectOutput("stdout")
+FFF                                                (100%)
+
+There are 3 failures:
+
+1) some-test.test : Unexpected stdout
+--- Expected
++++ Actual
++hello
+2) some-test.test : Unexpected stderr
+--- Expected
++++ Actual
++oops
+3) some-test.test : Unexpected empty line
+--- Expected
++++ Actual
++
+
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 0, Failed: 3, Incomplete: 0
+
+@endtest
+
+@test("It should pass on empty output when the expected one has no content")
+@given("none")
+@whenRun("/usr/bin/true")
+@expectOutput("stdout")
+@expectOutput("stderr")
+@endtest
+
+@test("It should check both streams when only one of them has content")
+@given("none")
+@whenRun("/bin/echo", args="hello")
+@expectOutput("stdout")
+hello
+
+@expectOutput("stderr")
+@endtest

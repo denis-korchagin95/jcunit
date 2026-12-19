@@ -81,7 +81,7 @@ A test file contains one or more tests. Each test has:
 - `@given("reference", path="path/to/file.txt")` — use an existing file; the path is passed as-is as the first argument
 - `@given("stdin")` — pipe content (follows on next lines) to the program's stdin; no file argument is passed
 - `@whenRun("./program")` — program to execute (with the given file as first argument if `@given("file")` or `@given("reference")`)
-- `@expectOutput("stdout")` or `@expectOutput("stderr")` — expected output (follows on next lines)
+- `@expectOutput("stdout")` or `@expectOutput("stderr")` — expected output (follows on next lines); without content, the output must be empty
 - `@endtest` — end of test
 
 Use `@given("none")` for testing programs that don't need input files (e.g. `--help` output).

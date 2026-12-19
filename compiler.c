@@ -56,6 +56,8 @@ static void should_be_skipped_requirement_compiler(struct test_requirement_compi
 static void unknown_test_requirement_compiler(struct test_requirement_compiler_context * context);
 static void duplicate_requirement_error(struct test_requirement_compiler_context * context);
 
+static struct string empty_content = {"", 0, STRING_FLAG_DONT_RELEASE};
+
 
 struct test_suite * compile_test_suite(struct source * source)
 {
@@ -369,6 +371,7 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
 
 void expect_output_requirement_compiler(struct test_requirement_compiler_context * context)
 {
+    struct string * content = context->requirement->content;
     unsigned int arguments_count = slist_count(&context->requirement->arguments);
     if (arguments_count == 0) {
         jcunit_fatal_error("No arguments are given for 'expectOutput' directive!");
@@ -391,21 +394,24 @@ void expect_output_requirement_compiler(struct test_requirement_compiler_context
             argument->value->value
         );
     }
+    if (content == NULL) {
+        content = &empty_content;
+    }
     if (stream_code == TEST_PROGRAM_RUNNER_EXPECT_OUTPUT_STREAM_STDOUT) {
         if (context->has_expected_stdout) {
             duplicate_requirement_error(context);
         }
         context->has_expected_stdout = true;
-        context->test->expected_stdout = context->requirement->content;
+        context->test->expected_stdout = content;
     } else {
         if (context->has_expected_stderr) {
             duplicate_requirement_error(context);
         }
         context->has_expected_stderr = true;
-        context->test->expected_stderr = context->requirement->content;
+        context->test->expected_stderr = content;
     }
     context->test->base.flags |= TEST_FLAG_HAS_THEN;
-    string_protect(context->requirement->content);
+    string_protect(content);
 }
 
 void should_be_skipped_requirement_compiler(struct test_requirement_compiler_context * context)
