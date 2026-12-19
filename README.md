@@ -21,9 +21,7 @@ Write a test file (e.g. `example.test`):
 
 ```text
 @test("echo prints hello")
-@given("file")
-hello
-
+@given("none")
 @whenRun("/bin/echo", args="hello")
 @expectOutput("stdout")
 hello
@@ -37,19 +35,20 @@ Run it:
 jcunit example.test
 ```
 
+Output:
+
+```text
+.                                                  (100%)
+
+Time: 00:00.001
+OK!
+Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
+```
+
 You can also pass a directory to run all `.test` files in it:
 
 ```sh
 jcunit ./tests
-```
-
-Output:
-
-```text
-Test: example.test
-	PASS       echo prints hello
-
-Passed: 1, Failed: 0
 ```
 
 ## Usage
@@ -66,6 +65,7 @@ jcunit [options] path [paths...]
 | `--colors` | Enable colored diff output |
 | `--no-cache` | Disable cache for parsing and assembling phases |
 | `--clear-cache` | Clear the cache file before running |
+| `--no-summary` | Hide the time and the final status; in the `detail` mode, also the line with the counts |
 | `--version` | Show version |
 | `--help` | Show help message |
 
