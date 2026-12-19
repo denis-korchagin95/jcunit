@@ -68,7 +68,6 @@ void * memory_blob_pool_alloc(struct memory_blob_pool * pool, size_t size)
         pool->blob_capacity = new_capacity;
     }
 
-    /* a request bigger than the default blob size gets its own blob */
     struct memory_blob * new_blob = alloc_new_blob(aligned_size > pool->blob_size ? aligned_size : pool->blob_size);
     pool->blobs[pool->blob_count++] = new_blob;
 

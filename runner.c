@@ -20,7 +20,7 @@
 
 #define MAX_PROCESS_OUTPUT_BUFFER_LEN (8192)
 #define MAX_TEST_GIVEN_FILENAME_LEN (255)
-#define GIVEN_FILENAME_PREFIX "/tmp/"
+#define GIVEN_DIRECTORY_TEMPLATE "/tmp/jcunit_gd_XXXXXXXXXXXX"
 #define MAX_ARGS 32
 #define FILE_PLACEHOLDER "{{file}}"
 #define FILE_PLACEHOLDER_LEN 8
@@ -30,6 +30,7 @@ static void fill_file_from_string(FILE * file, const struct string * content);
 static struct program_runner_test_result * make_program_runner_test_result(struct program_runner_test * test);
 static void make_given_file(const struct string * filename, const struct string * content);
 static void resolve_given_filename(struct program_runner_test * test, struct program_runner_test_result * test_result);
+static void remove_given_file(struct program_runner_test * test, struct program_runner_test_result * test_result);
 static void try_to_run_program(
     const char * program,
     const char * given_filename,
@@ -50,8 +51,9 @@ static struct abstract_test_result * program_runner_test_runner(struct abstract_
 static char jcunit_given_file_template[] = "/tmp/jcunit_gf_XXXXXXXXXXXX";
 static char stdout_output_buffer[MAX_PROCESS_OUTPUT_BUFFER_LEN];
 static char stderr_output_buffer[MAX_PROCESS_OUTPUT_BUFFER_LEN];
-/* sizeof of the prefix already includes the terminating null character */
-static char given_filename[sizeof(GIVEN_FILENAME_PREFIX) + MAX_TEST_GIVEN_FILENAME_LEN];
+static char given_directory[sizeof(GIVEN_DIRECTORY_TEMPLATE)];
+/* directory + path separator + filename, sizeof already includes the terminating null character */
+static char given_filename[sizeof(GIVEN_DIRECTORY_TEMPLATE) + 1 + MAX_TEST_GIVEN_FILENAME_LEN];
 
 
 struct abstract_test_result * test_run(struct abstract_test * test)
@@ -104,7 +106,11 @@ void resolve_given_filename(struct program_runner_test * test, struct program_ru
         if (test->given_filename->len > MAX_TEST_GIVEN_FILENAME_LEN) {
             jcunit_fatal_error("Too long 'filename' of the 'given' requirement!");
         }
-        sprintf(given_filename, "%s%s", GIVEN_FILENAME_PREFIX, test->given_filename->value);
+        strcpy(given_directory, GIVEN_DIRECTORY_TEMPLATE);
+        if (mkdtemp(given_directory) == NULL) {
+            jcunit_fatal_error("Cannot create temporary directory: \"%s\"!", strerror(errno));
+        }
+        sprintf(given_filename, "%s/%s", given_directory, test->given_filename->value);
     } else {
         strncpy(given_filename, (const char *)jcunit_given_file_template, MAX_TEST_GIVEN_FILENAME_LEN);
         {
@@ -116,6 +122,14 @@ void resolve_given_filename(struct program_runner_test * test, struct program_ru
         }
     }
     test_result->given_filename = make_string(given_filename, strlen(given_filename));
+}
+
+void remove_given_file(struct program_runner_test * test, struct program_runner_test_result * test_result)
+{
+    unlink(test_result->given_filename->value);
+    if (test->given_filename != NULL) {
+        rmdir(given_directory);
+    }
 }
 
 void try_to_run_program(
@@ -328,7 +342,7 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
     );
 
     if (this_test->given_type == TEST_PROGRAM_RUNNER_GIVEN_TYPE_FILE) {
-        unlink(test_result->given_filename->value);
+        remove_given_file(this_test, test_result);
     }
 
     test_result->exit_code = child_exit_code;

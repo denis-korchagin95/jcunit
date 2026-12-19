@@ -1,9 +1,9 @@
-@test("It should accept a filename shorter than the temporary directory prefix")
+@test("It should accept a filename of a few characters")
 @given("file", filename="jcu.t")
 some content
 @whenRun("./testers/print-args")
 @expectOutput("stdout")
-/tmp/jcu.t
+{{any}}/jcu.t
 
 @endtest
 

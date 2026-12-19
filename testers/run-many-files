@@ -1,5 +1,4 @@
 #!/bin/sh
-# Runs jcunit on a temporary directory with the given count of test files and prints the summary line.
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "${dir:?}"' EXIT
 
