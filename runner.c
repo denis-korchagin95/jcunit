@@ -18,7 +18,7 @@
 #include "headers/allocator.h"
 
 
-#define MAX_PROCESS_OUTPUT_BUFFER_LEN (64 * 1024)
+#define MAX_PROCESS_OUTPUT_BUFFER_LEN (MAX_PROGRAM_OUTPUT_MIB * 1024 * 1024)
 #define MAX_TEST_GIVEN_FILENAME_LEN (255)
 #define GIVEN_DIRECTORY_TEMPLATE "/tmp/jcunit_gd_XXXXXXXXXXXX"
 #define MAX_ARGS 32
@@ -377,6 +377,7 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
     /* store stderr for debugging display */
     if (stderr_output.len > 0) {
         test_result->stderr_output = make_string(stderr_output.buffer, stderr_output.len);
+        test_result->is_stderr_truncated = stderr_output.error_code == ERROR_CODE_OUTPUT_TOO_LONG;
     }
 
     if (test_result->error_code != ERROR_CODE_NONE) {

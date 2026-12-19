@@ -117,7 +117,7 @@ void print_program_runner_error(struct program_runner_test_result * test_result,
             fprintf(output, "Can't read the program data!\n");
             break;
         case ERROR_CODE_OUTPUT_TOO_LONG:
-            fprintf(output, "The program output is too long!\n");
+            fprintf(output, "The program output is longer than %d MiB!\n", MAX_PROGRAM_OUTPUT_MIB);
             break;
         case ERROR_CODE_TIMEOUT:
             fprintf(output, "The program exceeded the timeout of %u s!\n", test_result->timeout);
@@ -253,5 +253,8 @@ void print_stderr_output(struct program_runner_test_result * test_result, FILE *
         }
         fprintf(output, "[stderr] %.*s\n", (int)(nl - p), p);
         p = (nl < end) ? nl + 1 : nl;
+    }
+    if (test_result->is_stderr_truncated) {
+        fprintf(output, "The output is truncated to %d MiB!\n", MAX_PROGRAM_OUTPUT_MIB);
     }
 }

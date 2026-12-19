@@ -237,11 +237,10 @@ bool read_output_chunk(int fd, struct process_output * output)
     if (nbytes == 0) {
         return false;
     }
-    if (!is_full) {
+    if (is_full) {
+        output->error_code = ERROR_CODE_OUTPUT_TOO_LONG;
+    } else {
         output->len += (unsigned int)nbytes;
-        if (output->len >= output->size) {
-            output->error_code = ERROR_CODE_OUTPUT_TOO_LONG;
-        }
     }
     return true;
 }

@@ -3,13 +3,14 @@
 
 @@test("test")
 @@given("none")
-@@whenRun("./testers/print-bytes.sh", args="1 200000")
+@@whenRun("./testers/print-bytes.sh", args="1 1048577")
 @@expectOutput("stdout")
 
 @@endtest
 
-@whenRun("./testers/print-summary.sh")
+@whenRun("./testers/print-size-messages.sh")
 @expectOutput("stdout")
+The program output is longer than 1 MiB!
 Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @endtest
@@ -24,8 +25,9 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @@endtest
 
-@whenRun("./testers/print-summary.sh")
+@whenRun("./testers/print-size-messages.sh")
 @expectOutput("stdout")
+The program output is longer than 1 MiB!
 Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @endtest
@@ -35,13 +37,14 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @@test("test")
 @@given("none")
-@@whenRun("./testers/print-bytes.sh", args="2 200000")
+@@whenRun("./testers/print-bytes.sh", args="2 1048577")
 @@expectOutput("stderr")
 x
 @@endtest
 
-@whenRun("./testers/print-summary.sh")
+@whenRun("./testers/print-size-messages.sh")
 @expectOutput("stdout")
+The program output is longer than 1 MiB!
 Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @endtest
@@ -51,20 +54,21 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @@test("test")
 @@given("none")
-@@whenRun("./testers/print-bytes.sh", args="2 70000 1")
+@@whenRun("./testers/print-bytes.sh", args="2 1048577 1")
 @@expectOutput("stdout")
 
 @@endtest
 
-@whenRun("./testers/print-summary.sh")
+@whenRun("./testers/print-size-messages.sh")
 @expectOutput("stdout")
+The output is truncated to 1 MiB!
 Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 
 @endtest
 
 @test("It should ignore too long stderr of a successful program")
 @given("none")
-@whenRun("./testers/print-bytes.sh", args="2 200000")
+@whenRun("./testers/print-bytes.sh", args="2 1048577")
 @expectOutput("stdout")
 
 @endtest
@@ -73,7 +77,7 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 @given("none")
 @whenRun("./testers/big-stdin.sh", args="/bin/cat same")
 @expectOutput("stdout")
-Passed: 20, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
+Passed: 5, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 
 @endtest
 
@@ -81,6 +85,26 @@ Passed: 20, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @given("none")
 @whenRun("./testers/big-stdin.sh", args="/usr/bin/true empty")
 @expectOutput("stdout")
-Passed: 20, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
+Passed: 5, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should accept the output of the max size")
+@whenRun("./testers/print-bytes.sh", args="1 1048576")
+@expectOutput("stdout")
+x{{any}}
+@endtest
+
+@test("It should not report the truncation of stderr of the max size")
+@given("file")
+
+@@test("test")
+@@whenRun("./testers/print-bytes.sh", args="2 1048576 1")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./testers/print-size-messages.sh")
+@expectOutput("stdout")
+Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 
 @endtest
