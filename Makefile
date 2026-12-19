@@ -18,7 +18,7 @@ else
 	CFLAGS+=-O3 -DNDEBUG
 endif
 
-TESTERS=tokenizer-tester tokenizer-special-mode-tester parser-tester compiler-tester diff-tester
+TESTERS=tokenizer-tester tokenizer-special-mode-tester parser-tester compiler-tester diff-tester allocator-tester
 
 PROGRAM=jcunit
 
@@ -87,6 +87,11 @@ OBJECTS_DIFF_TESTER=$(TESTERS_PATH)diff-tester.o diff.o match.o string.o allocat
 
 diff-tester: $(addprefix $(OBJ), $(OBJECTS_DIFF_TESTER))
 	$(CC) $(LFLAGS) $^ -o $(BIN_TESTERS)diff-tester
+
+OBJECTS_ALLOCATOR_TESTER=$(TESTERS_PATH)allocator-tester.o allocator.o errors.o util.o
+
+allocator-tester: $(addprefix $(OBJ), $(OBJECTS_ALLOCATOR_TESTER))
+	$(CC) $(LFLAGS) $^ -o $(BIN_TESTERS)allocator-tester
 
 dependencies:
 	@rm -rf $(DEPENDENCIES_FILE)

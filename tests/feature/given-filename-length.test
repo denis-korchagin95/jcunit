@@ -1,0 +1,35 @@
+@test("It should accept a filename shorter than the temporary directory prefix")
+@given("file", filename="jcu.t")
+some content
+@whenRun("./testers/print-args")
+@expectOutput("stdout")
+/tmp/jcu.t
+
+@endtest
+
+@test("It should accept a filename of the max length")
+@given("file", filename="jcunit-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+some content
+@whenRun("/bin/cat")
+@expectOutput("stdout")
+some content
+@endtest
+
+@test("It should reject a filename longer than the max length")
+@given("file")
+
+@@test("Too long filename")
+@@given("file", filename="jcunit-fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+some content
+@@whenRun("/bin/cat")
+@@expectOutput("stdout")
+some content
+@@endtest
+
+@whenRun("./bin/jcunit", args="--no-cache")
+@expectOutput("stdout")
+
+@expectOutput("stderr")
+Too long 'filename' of the 'given' requirement!
+
+@endtest

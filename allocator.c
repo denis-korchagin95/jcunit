@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "headers/allocator.h"
+#include "headers/errors.h"
 #include "headers/util.h"
 
 
@@ -12,8 +13,14 @@ struct memory_blob_pool memory_pool = {0};
 struct memory_blob * alloc_new_blob(size_t size)
 {
     struct memory_blob * blob = malloc(sizeof(struct memory_blob));
+    if (blob == NULL) {
+        jcunit_fatal_error("Out of memory!");
+    }
     memset(blob, 0, sizeof(struct memory_blob));
     blob->memory = malloc(size);
+    if (blob->memory == NULL) {
+        jcunit_fatal_error("Out of memory!");
+    }
     blob->capacity = size;
     return blob;
 }
@@ -28,6 +35,9 @@ void memory_blob_pool_init(struct memory_blob_pool * pool, size_t blob_size, siz
     pool->alignment = alignment;
     pool->blob_capacity = DEFAULT_MEMORY_BLOB_CAPACITY;
     pool->blobs = malloc(sizeof(struct memory_blob *) * pool->blob_capacity);
+    if (pool->blobs == NULL) {
+        jcunit_fatal_error("Out of memory!");
+    }
 }
 
 void * memory_blob_pool_alloc(struct memory_blob_pool * pool, size_t size)
@@ -49,11 +59,17 @@ void * memory_blob_pool_alloc(struct memory_blob_pool * pool, size_t size)
     }
 
     if (pool->blob_count >= pool->blob_capacity) {
-        pool->blob_capacity *= 2;
-        pool->blobs = realloc(pool->blobs, sizeof(struct memory_blob *) * pool->blob_capacity);
+        size_t new_capacity = pool->blob_capacity * 2;
+        struct memory_blob ** new_blobs = realloc(pool->blobs, sizeof(struct memory_blob *) * new_capacity);
+        if (new_blobs == NULL) {
+            jcunit_fatal_error("Out of memory!");
+        }
+        pool->blobs = new_blobs;
+        pool->blob_capacity = new_capacity;
     }
 
-    struct memory_blob * new_blob = alloc_new_blob(pool->blob_size);
+    /* a request bigger than the default blob size gets its own blob */
+    struct memory_blob * new_blob = alloc_new_blob(aligned_size > pool->blob_size ? aligned_size : pool->blob_size);
     pool->blobs[pool->blob_count++] = new_blob;
 
     size_t aligned_offset = align_up(new_blob->used, pool->alignment);

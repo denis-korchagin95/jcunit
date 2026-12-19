@@ -1,0 +1,11 @@
+@test("It should allocate memory of any size without going out of bounds")
+@given("none")
+@whenRun("./bin/testers/allocator-tester")
+@expectOutput("stdout")
+small: ok
+equal to blob: ok
+bigger than blob: ok
+much bigger than blob: ok
+small after big: ok
+
+@endtest

@@ -20,6 +20,7 @@
 
 #define MAX_PROCESS_OUTPUT_BUFFER_LEN (8192)
 #define MAX_TEST_GIVEN_FILENAME_LEN (255)
+#define GIVEN_FILENAME_PREFIX "/tmp/"
 #define MAX_ARGS 32
 #define FILE_PLACEHOLDER "{{file}}"
 #define FILE_PLACEHOLDER_LEN 8
@@ -49,7 +50,8 @@ static struct abstract_test_result * program_runner_test_runner(struct abstract_
 static char jcunit_given_file_template[] = "/tmp/jcunit_gf_XXXXXXXXXXXX";
 static char stdout_output_buffer[MAX_PROCESS_OUTPUT_BUFFER_LEN];
 static char stderr_output_buffer[MAX_PROCESS_OUTPUT_BUFFER_LEN];
-static char given_filename[MAX_TEST_GIVEN_FILENAME_LEN];
+/* sizeof of the prefix already includes the terminating null character */
+static char given_filename[sizeof(GIVEN_FILENAME_PREFIX) + MAX_TEST_GIVEN_FILENAME_LEN];
 
 
 struct abstract_test_result * test_run(struct abstract_test * test)
@@ -99,11 +101,10 @@ void make_given_file(const struct string * filename, const struct string * conte
 void resolve_given_filename(struct program_runner_test * test, struct program_runner_test_result * test_result)
 {
     if (test->given_filename != NULL) {
-        const char * given_filename_prefix = "/tmp/";
-        if (test->given_filename->len - strlen(given_filename_prefix) - 1 >= MAX_TEST_GIVEN_FILENAME_LEN) {
+        if (test->given_filename->len > MAX_TEST_GIVEN_FILENAME_LEN) {
             jcunit_fatal_error("Too long 'filename' of the 'given' requirement!");
         }
-        sprintf(given_filename, "%s%s", given_filename_prefix, test->given_filename->value);
+        sprintf(given_filename, "%s%s", GIVEN_FILENAME_PREFIX, test->given_filename->value);
     } else {
         strncpy(given_filename, (const char *)jcunit_given_file_template, MAX_TEST_GIVEN_FILENAME_LEN);
         {
