@@ -67,3 +67,24 @@ hello
 ./testers/print-args.sh
 
 @endtest
+
+@test("It should pass a path with a space as one argument")
+@given("reference", path="/no/such dir/some file.txt")
+@whenRun("./testers/print-args.sh", args="{{file}} --input={{file}} {{file}}:{{file}} --flag")
+@expectOutput("stdout")
+/no/such dir/some file.txt
+--input=/no/such dir/some file.txt
+/no/such dir/some file.txt:/no/such dir/some file.txt
+--flag
+
+@endtest
+
+@test("It should allow to read a file with a space in its name")
+@given("file", filename="some file.txt")
+hello
+
+@whenRun("/bin/cat", args="{{file}}")
+@expectOutput("stdout")
+hello
+
+@endtest

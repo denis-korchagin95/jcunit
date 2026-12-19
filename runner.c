@@ -42,6 +42,7 @@ static void try_to_run_program(
     int * exit_code,
     int * signal_number
 );
+static char * replace_file_placeholders(const char * arg, const char * filename);
 static bool is_test_passes(struct string * expected, struct process_output * output);
 static bool is_exit_expected(struct program_runner_test * test, int exit_code, int signal_number);
 static struct abstract_test_result * run_incomplete_test(struct abstract_test * test);
@@ -151,6 +152,7 @@ void try_to_run_program(
     static char * args[MAX_ARGS] = {0};
     static char extra_args_buf[1024];
     int argc = 0;
+    bool has_file_placeholder;
 
     stdout_output->buffer = stdout_output_buffer;
     stdout_output->size = MAX_PROCESS_OUTPUT_BUFFER_LEN;
@@ -169,69 +171,29 @@ void try_to_run_program(
 
     args[argc++] = (char *)program;
 
-    if (extra_args != NULL && strstr(extra_args, "{{file}}") != NULL) {
-        const char * src = extra_args;
-        size_t filename_len = filename != NULL ? strlen(filename) : 0;
-        size_t dst_pos = 0;
-        const char * found;
+    has_file_placeholder = extra_args != NULL && strstr(extra_args, FILE_PLACEHOLDER) != NULL;
 
-        while ((found = strstr(src, FILE_PLACEHOLDER)) != NULL) {
-            size_t prefix_len = (size_t)(found - src);
-            if (dst_pos + prefix_len + filename_len >= sizeof(extra_args_buf)) {
-                jcunit_fatal_error("The args string is too long after {{file}} substitution (max %d bytes)!", (int)(sizeof(extra_args_buf) - 1));
-            }
-            memcpy(extra_args_buf + dst_pos, src, prefix_len);
-            dst_pos += prefix_len;
-            if (filename != NULL) {
-                memcpy(extra_args_buf + dst_pos, filename, filename_len);
-                dst_pos += filename_len;
-            }
-            src = found + FILE_PLACEHOLDER_LEN;
+    if (filename != NULL && !has_file_placeholder) {
+        args[argc++] = (char *)filename;
+    }
+
+    if (extra_args != NULL) {
+        size_t len = strlen(extra_args);
+        char * token;
+
+        if (len >= sizeof(extra_args_buf)) {
+            jcunit_fatal_error("The args string is too long (max %d bytes)!", (int)(sizeof(extra_args_buf) - 1));
         }
+        memcpy(extra_args_buf, extra_args, len + 1);
 
-        {
-            size_t tail_len = strlen(src);
-            if (dst_pos + tail_len >= sizeof(extra_args_buf)) {
-                jcunit_fatal_error("The args string is too long after {{file}} substitution (max %d bytes)!", (int)(sizeof(extra_args_buf) - 1));
+        token = strtok(extra_args_buf, " \t");
+        while (token != NULL) {
+            if (argc >= MAX_ARGS - 1) {
+                jcunit_fatal_error("Too many args (max %d)!", MAX_ARGS - 3);
             }
-            memcpy(extra_args_buf + dst_pos, src, tail_len);
-            dst_pos += tail_len;
-            extra_args_buf[dst_pos] = '\0';
-        }
-
-        {
-            char * token = strtok(extra_args_buf, " \t");
-            while (token != NULL) {
-                if (argc >= MAX_ARGS - 1) {
-                    jcunit_fatal_error("Too many args (max %d)!", MAX_ARGS - 3);
-                }
-                args[argc++] = token;
-                token = strtok(NULL, " \t");
-            }
-        }
-    } else {
-        if (filename != NULL) {
-            args[argc++] = (char *)filename;
-        }
-
-        if (extra_args != NULL) {
-            size_t len = strlen(extra_args);
-            if (len >= sizeof(extra_args_buf)) {
-                jcunit_fatal_error("The args string is too long (max %d bytes)!", (int)(sizeof(extra_args_buf) - 1));
-            }
-            memcpy(extra_args_buf, extra_args, len);
-            extra_args_buf[len] = '\0';
-
-            {
-                char * token = strtok(extra_args_buf, " \t");
-                while (token != NULL) {
-                    if (argc >= MAX_ARGS - 1) {
-                        jcunit_fatal_error("Too many args (max %d)!", MAX_ARGS - 3);
-                    }
-                    args[argc++] = token;
-                    token = strtok(NULL, " \t");
-                }
-            }
+            /* it's replaced after the splitting, because the filename can contain spaces */
+            args[argc++] = has_file_placeholder ? replace_file_placeholders(token, filename) : token;
+            token = strtok(NULL, " \t");
         }
     }
     args[argc] = NULL;
@@ -261,6 +223,31 @@ void try_to_run_program(
             );
         }
     }
+}
+
+char * replace_file_placeholders(const char * arg, const char * filename)
+{
+    size_t filename_len = strlen(filename);
+    size_t result_len = strlen(arg);
+    const char * found;
+    char * result, * dest;
+
+    for (found = arg; (found = strstr(found, FILE_PLACEHOLDER)) != NULL; found += FILE_PLACEHOLDER_LEN) {
+        result_len += filename_len;
+    }
+
+    result = dest = memory_blob_pool_alloc(&memory_pool, result_len + 1);
+
+    while ((found = strstr(arg, FILE_PLACEHOLDER)) != NULL) {
+        memcpy(dest, arg, (size_t)(found - arg));
+        dest += found - arg;
+        memcpy(dest, filename, filename_len);
+        dest += filename_len;
+        arg = found + FILE_PLACEHOLDER_LEN;
+    }
+    strcpy(dest, arg);
+
+    return result;
 }
 
 bool is_test_passes(struct string * expected, struct process_output * output)

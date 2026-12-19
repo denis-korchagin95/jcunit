@@ -69,3 +69,49 @@ FAILED!
 Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 
 @endtest
+
+@test("It should match the text after the last {{any}} with the end of the output")
+@whenRun("./testers/print-args.sh", args="1ms 2ms")
+@expectOutput("stdout")
+{{any}}ms
+
+@endtest
+
+@test("It should not use the same text before and after {{any}}")
+@given("file", filename="any-placeholder-overlap.test")
+
+@@test("The end is already matched")
+@@whenRun("./testers/print-args.sh", args="abc")
+@@expectOutput("stdout")
+abc{{any}}bc
+
+@@endtest
+
+@@test("The end is different")
+@@whenRun("./testers/print-args.sh", args="1ms 2ms 3s")
+@@expectOutput("stdout")
+{{any}}ms
+
+@@endtest
+
+@whenRun("./bin/jcunit")
+@expectExitCode("2")
+@expectOutput("stdout")
+FF                                                 (100%)
+
+There are 2 failures:
+
+1) any-placeholder-overlap.test : The end is already matched
+--- Expected
++++ Actual
+-abc{{any}}bc
++abc
+2) any-placeholder-overlap.test : The end is different
+--- Expected
++++ Actual
+{{any}}
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 0, Failed: 2, Incomplete: 0
+
+@endtest

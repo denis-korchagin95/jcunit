@@ -101,6 +101,36 @@ A program that exceeds the time limit is stopped together with the processes it 
 
 A test with `@shouldBeSkipped` is **skipped**.
 
+### Placeholders
+
+`{{any}}` in the content of `@expectOutput` matches any text, including an empty one and several lines. Use it for the parts of the output that change from run to run:
+
+```text
+@test("date prints the current year")
+@whenRun("/bin/date", args="+year:%Y.")
+@expectOutput("stdout")
+year:{{any}}.
+
+@endtest
+```
+
+`{{file}}` in `args` of `@whenRun` is replaced with the path of the given file. Use it when the file must not be the first argument:
+
+```text
+@test("head prints the first line")
+@given("file")
+first
+second
+
+@whenRun("/usr/bin/head", args="-n 1 {{file}}")
+@expectOutput("stdout")
+first
+
+@endtest
+```
+
+It requires `@given("file")` or `@given("reference")`, can be a part of an argument (e.g. `--input={{file}}`) and can be used several times.
+
 See the full grammar in [test-grammar](./test-grammar) and examples in the [examples/](./examples/) directory.
 
 ## About

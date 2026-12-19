@@ -87,6 +87,14 @@ static int match_placeholder_any(const char * pattern, unsigned int pattern_len,
         return 1;
     }
 
+    if (seg_start + seg_len == pattern_len) {
+        /* the last segment must be at the end of actual, but it can also occur earlier */
+        if (seg_len > actual_len - *actual_pos) {
+            return 0;
+        }
+        *actual_pos = actual_len - seg_len;
+    }
+
     if (!skip_to_segment(pattern, seg_start, seg_len, actual, actual_len, actual_pos)) {
         return 0;
     }
