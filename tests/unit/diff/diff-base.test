@@ -176,3 +176,31 @@ footer
  footer
 
 @endtest
+
+@test("It should show only the changed line when the rest of big contents is identical")
+@given("none")
+@whenRun("./testers/big-diff.sh", args="a a X Y")
+@expectOutput("stdout")
+1 --- Expected
+1 +++ Actual
+600  a
+1 -X
+1 +Y
+600  a
+
+@endtest
+
+@test("It should show big changed contents without matching their lines")
+@given("none")
+@whenRun("./testers/big-diff.sh", args="a b X X")
+@expectOutput("stdout")
+1 --- Expected
+1 +++ Actual
+600 -a
+1 -X
+600 -a
+600 +b
+1 +X
+600 +b
+
+@endtest
