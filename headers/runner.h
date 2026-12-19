@@ -24,6 +24,7 @@ struct tests_results
     unsigned int failure_count;
     unsigned int incomplete_count;
     unsigned int error_count;
+    unsigned int broken_files_count;
     double total_elapsed_ms;
 };
 

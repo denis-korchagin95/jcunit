@@ -54,17 +54,17 @@ struct token * get_one_string(struct tokenizer_context * context, int ch)
     unsigned int len = 0;
     while (len < MAX_STRING_LEN && ch != '"') {
         if (ch == EOF) {
-            jcunit_fatal_error_at(get_current_position(context), "Unterminated string!");
+            jcunit_source_error(get_current_position(context), "Unterminated string!");
         }
         if (ch == '\n') {
-            jcunit_fatal_error_at(get_current_position(context), "Newline inside the string!");
+            jcunit_source_error(get_current_position(context), "Newline inside the string!");
         }
         *w++ = (char)ch;
         ++len;
         ch = get_one_char(context);
     }
     if (len >= MAX_STRING_LEN) {
-        jcunit_fatal_error_at(get_current_position(context), "Too long string!");
+        jcunit_source_error(get_current_position(context), "Too long string!");
     }
     struct token * token = make_token(context, TOKEN_KIND_STRING);
     token->content.string = make_string(buffer, len);
@@ -138,7 +138,7 @@ struct token * get_one_name(struct tokenizer_context * context, int ch, int toke
         *w++ = (char)ch;
         ++len;
         if (len >= MAX_NAME_LEN) {
-            jcunit_fatal_error_at(get_current_position(context), "Too long name '%.*s' exceed %d characters!", len, buffer, MAX_NAME_LEN);
+            jcunit_source_error(get_current_position(context), "Too long name '%.*s' exceed %d characters!", len, buffer, MAX_NAME_LEN);
         }
         ch = get_one_char(context);
         if (!is_name_char(ch)) {

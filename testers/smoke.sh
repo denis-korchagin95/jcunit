@@ -16,4 +16,5 @@ check() {
 check pass.smoke 0
 check wrong-output.smoke 2
 check crash.smoke 2
+check broken.smoke 2
 echo "OK"

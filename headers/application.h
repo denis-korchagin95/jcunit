@@ -28,6 +28,7 @@ struct test_suites
 {
     struct test_suite ** suites;
     unsigned int suites_count;
+    unsigned int broken_files_count;
 };
 
 extern int no_summary;

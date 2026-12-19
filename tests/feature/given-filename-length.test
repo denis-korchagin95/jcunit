@@ -28,8 +28,11 @@ some content
 
 @whenRun("./bin/jcunit", args="--no-cache")
 @expectOutput("stdout")
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @expectOutput("stderr")
-Too long 'filename' of the 'given' requirement!
+{{any}}:3: Too long 'filename' of the 'given' requirement!
 
 @endtest

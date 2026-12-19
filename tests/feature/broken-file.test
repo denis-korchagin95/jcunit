@@ -1,0 +1,46 @@
+@test("It should skip only the broken files")
+@whenRun("./testers/broken-files.sh", args="tests")
+@expectExitCode("2")
+@expectOutput("stdout")
+..                                                 (100%)
+
+Time: {{any}}
+FAILED!
+Passed: 2, Skipped: 0, Errors: 2, Failed: 0, Incomplete: 0
+
+@expectOutput("stderr")
+{{any}}/tests/{{any}}.test:{{any}}
+{{any}}/tests/{{any}}.test:{{any}}
+
+@endtest
+
+@test("It should skip only the broken files in the detail mode")
+@whenRun("./testers/broken-files.sh", args="--run-mode=detail tests/good.test tests/unknown.test tests/unterminated.test")
+@expectExitCode("2")
+@expectOutput("stdout")
+Test Suite: good.test
+          PASS First test
+          PASS Second test
+
+Time: {{any}}
+FAILED!
+Passed: 2, Skipped: 0, Errors: 2, Failed: 0, Incomplete: 0
+
+@expectOutput("stderr")
+{{any}}/tests/unknown.test:2: An unknown 'given_file' requirement for the test 'Unknown requirement'!
+{{any}}/tests/unterminated.test:8: An unterminated test!
+
+@endtest
+
+@test("It should fail when all files are broken")
+@whenRun("./testers/broken-files.sh", args="tests/unterminated.test")
+@expectExitCode("2")
+@expectOutput("stdout")
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@expectOutput("stderr")
+{{any}}/tests/unterminated.test:8: An unterminated test!
+
+@endtest

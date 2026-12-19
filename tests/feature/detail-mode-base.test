@@ -43,7 +43,7 @@ Test Suite: some-test.test
 +++ Actual
 -Some output
 +{{any}}:2: An unterminated test!
-[exit code] 1
+[exit code] 2
 
 Time: {{any}}
 FAILED!

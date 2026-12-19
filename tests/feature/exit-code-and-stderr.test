@@ -34,7 +34,10 @@ There are 1 failures:
 --- Expected
 +++ Actual
 -No sources found!
-[exit code] 1
++Time: {{any}}
++FAILED!
++Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+[exit code] 2
 [stderr] {{any}}:2: An unterminated test!
 
 Time: {{any}}
@@ -90,7 +93,10 @@ Test Suite: some-test.test
 --- Expected
 +++ Actual
 -No sources found!
-[exit code] 1
++Time: {{any}}
++FAILED!
++Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+[exit code] 2
 [stderr] {{any}}:2: An unterminated test!
 
 Time: {{any}}

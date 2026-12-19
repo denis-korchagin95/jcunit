@@ -80,7 +80,10 @@ int main(int argc, char * argv[])
 
     slist_protect(&sources);
 
-    if (get_total_tests_count(test_suites.suites, test_suites.suites_count) == 0) {
+    if (
+        test_suites.broken_files_count == 0
+        && get_total_tests_count(test_suites.suites, test_suites.suites_count) == 0
+    ) {
         save_and_free_cache(cache_store_to_save);
         fprintf(stdout, "No tests executed!\n");
         exit(exit_code);
@@ -92,7 +95,11 @@ int main(int argc, char * argv[])
 
     save_and_free_cache(cache_store_to_save);
 
-    if (tests_results->error_count > 0 || tests_results->failure_count > 0) {
+    if (
+        tests_results->error_count > 0
+        || tests_results->failure_count > 0
+        || tests_results->broken_files_count > 0
+    ) {
         exit_code = 2;
     }
 

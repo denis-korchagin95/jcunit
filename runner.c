@@ -14,14 +14,13 @@
 #include "headers/child-process.h"
 #include "headers/fs.h"
 #include "headers/match.h"
+#include "headers/util.h"
 #include "headers/errors.h"
 #include "headers/allocator.h"
 
 
 #define MAX_PROCESS_OUTPUT_BUFFER_LEN (MAX_PROGRAM_OUTPUT_MIB * 1024 * 1024)
-#define MAX_TEST_GIVEN_FILENAME_LEN (255)
 #define GIVEN_DIRECTORY_TEMPLATE "/tmp/jcunit_gd_XXXXXXXXXXXX"
-#define MAX_ARGS 32
 #define FILE_PLACEHOLDER "{{file}}"
 #define FILE_PLACEHOLDER_LEN 8
 
@@ -109,14 +108,11 @@ void make_given_file(const struct string * filename, const struct string * conte
 void resolve_given_filename(struct program_runner_test * test, struct program_runner_test_result * test_result)
 {
     if (test->given_filename != NULL) {
-        if (test->given_filename->len > MAX_TEST_GIVEN_FILENAME_LEN) {
-            jcunit_fatal_error("Too long 'filename' of the 'given' requirement!");
-        }
         strcpy(given_directory, GIVEN_DIRECTORY_TEMPLATE);
         if (mkdtemp(given_directory) == NULL) {
             jcunit_fatal_error("Cannot create temporary directory: \"%s\"!", strerror(errno));
         }
-        sprintf(given_filename, "%s/%s", given_directory, test->given_filename->value);
+        snprintf(given_filename, sizeof(given_filename), "%s/%s", given_directory, test->given_filename->value);
     } else {
         strncpy(given_filename, (const char *)jcunit_given_file_template, MAX_TEST_GIVEN_FILENAME_LEN);
         {
@@ -149,8 +145,8 @@ void try_to_run_program(
     int * exit_code,
     int * signal_number
 ) {
-    static char * args[MAX_ARGS] = {0};
-    static char extra_args_buf[1024];
+    char ** args;
+    size_t extra_args_len = extra_args != NULL ? strlen(extra_args) : 0;
     int argc = 0;
     bool has_file_placeholder;
 
@@ -169,6 +165,8 @@ void try_to_run_program(
     *exit_code = 0;
     *signal_number = 0;
 
+    /* the extra args are separated at least by one character, the others are the program, the file and NULL */
+    args = memory_blob_pool_alloc(&memory_pool, (extra_args_len / 2 + 4) * sizeof(char *));
     args[argc++] = (char *)program;
 
     has_file_placeholder = extra_args != NULL && strstr(extra_args, FILE_PLACEHOLDER) != NULL;
@@ -178,19 +176,8 @@ void try_to_run_program(
     }
 
     if (extra_args != NULL) {
-        size_t len = strlen(extra_args);
-        char * token;
-
-        if (len >= sizeof(extra_args_buf)) {
-            jcunit_fatal_error("The args string is too long (max %d bytes)!", (int)(sizeof(extra_args_buf) - 1));
-        }
-        memcpy(extra_args_buf, extra_args, len + 1);
-
-        token = strtok(extra_args_buf, " \t");
+        char * token = strtok((char *)duplicate_cstring(extra_args), " \t");
         while (token != NULL) {
-            if (argc >= MAX_ARGS - 1) {
-                jcunit_fatal_error("Too many args (max %d)!", MAX_ARGS - 3);
-            }
             /* it's replaced after the splitting, because the filename can contain spaces */
             args[argc++] = has_file_placeholder ? replace_file_placeholders(token, filename) : token;
             token = strtok(NULL, " \t");

@@ -145,10 +145,10 @@ void read_suites(
         store = cache_load(CACHE_FILENAME);
     }
 
-    test_suites->suites_count = slist_count(sources);
+    test_suites->broken_files_count = 0;
     test_suites->suites = (struct test_suite **) memory_blob_pool_alloc(
         &memory_pool,
-        sizeof(struct test_suite *) * test_suites->suites_count
+        sizeof(struct test_suite *) * slist_count(sources)
     );
     slist_foreach_safe(iterator, sources, {
         struct source * source = list_get_owner(iterator, struct source, list_entry);
@@ -158,12 +158,18 @@ void read_suites(
         }
         if (suite == NULL) {
             suite = compile_test_suite(source);
+            if (suite == NULL) {
+                ++test_suites->broken_files_count;
+                continue;
+            }
             if (store != NULL) {
                 cache_update(store, source, suite);
             }
         }
         test_suites->suites[i++] = suite;
     });
+
+    test_suites->suites_count = i;
 
     *out_cache_store = store;
 }
@@ -202,6 +208,7 @@ void run_suites(
         test_suites->suites_count
     );
     *tests_results = make_tests_results(test_iterator.tests_count);
+    (*tests_results)->broken_files_count = test_suites->broken_files_count;
     test_mode_runner(&test_iterator, tests_results, output);
     test_iterator_destroy(&test_iterator);
 }
@@ -275,7 +282,9 @@ void run_suites_in_passthrough_mode(
         }
         fprintf(output, " (100%%)");
     }
-    fprintf(output, "\n\n");
+    if (test_iterator->tests_count > 0) {
+        fprintf(output, "\n\n");
+    }
     if ((*tests_results)->error_count > 0) {
         fprintf(output, "There are %u errors:\n\n", (*tests_results)->error_count);
         {
@@ -319,6 +328,8 @@ void run_suites_in_passthrough_mode(
 
 void print_summary_line(FILE * output, struct tests_results * results)
 {
+    unsigned int error_count = results->error_count + results->broken_files_count;
+
     if (diff_use_colors) {
         if (results->passed_count > 0) {
             fprintf(output, "\033[32mPassed: %u\033[0m", results->passed_count);
@@ -336,10 +347,10 @@ void print_summary_line(FILE * output, struct tests_results * results)
 
         fprintf(output, ", ");
 
-        if (results->error_count > 0) {
-            fprintf(output, "\033[31mErrors: %u\033[0m", results->error_count);
+        if (error_count > 0) {
+            fprintf(output, "\033[31mErrors: %u\033[0m", error_count);
         } else {
-            fprintf(output, "Errors: %u", results->error_count);
+            fprintf(output, "Errors: %u", error_count);
         }
 
         fprintf(output, ", ");
@@ -363,7 +374,7 @@ void print_summary_line(FILE * output, struct tests_results * results)
             "Passed: %u, Skipped: %u, Errors: %u, Failed: %u, Incomplete: %u",
             results->passed_count,
             results->skipped_count,
-            results->error_count,
+            error_count,
             results->failure_count,
             results->incomplete_count
         );
@@ -376,7 +387,7 @@ void print_final_summary(FILE * output, struct tests_results * results)
     unsigned int minutes = total_ms / 60000;
     unsigned int seconds = (total_ms % 60000) / 1000;
     unsigned int ms = total_ms % 1000;
-    bool has_failures = results->failure_count > 0 || results->error_count > 0;
+    bool has_failures = results->failure_count > 0 || results->error_count > 0 || results->broken_files_count > 0;
     bool has_warnings = results->skipped_count > 0 || results->incomplete_count > 0;
 
     fprintf(output, "Time: %02u:%02u.%03u\n", minutes, seconds, ms);

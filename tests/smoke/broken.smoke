@@ -1,0 +1,4 @@
+@test("It must be an error")
+@whenRun("/bin/echo")
+@expectOutput("unknown stream")
+@endtest

@@ -12,6 +12,7 @@
 /* in seconds */
 #define DEFAULT_TEST_TIMEOUT    (60)
 #define MAX_TEST_TIMEOUT        (86400)
+#define MAX_TEST_GIVEN_FILENAME_LEN (255)
 
 #define TEST_KIND_PROGRAM_RUNNER (1)
 
