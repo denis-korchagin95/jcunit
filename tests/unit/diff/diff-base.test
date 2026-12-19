@@ -183,10 +183,12 @@ footer
 @expectOutput("stdout")
 1 --- Expected
 1 +++ Actual
-600  a
+1 @@@@ 597 identical lines @@@@
+3  a
 1 -X
 1 +Y
-600  a
+3  a
+1 @@@@ 597 identical lines @@@@
 
 @endtest
 
@@ -202,5 +204,132 @@ footer
 600 +b
 1 +X
 600 +b
+
+@endtest
+
+@test("It should show only the changed lines when they are far from each other")
+@whenRun("./testers/far-diff.sh")
+@expectOutput("stdout")
+--- Expected
++++ Actual
+ 1
+-2
++X
+ 3
+ 4
+ 5
+@@@@ 991 identical lines @@@@
+ 997
+ 998
+ 999
+-1000
+ 1001
+ 1002
+ 1003
+@@@@ 992 identical lines @@@@
+ 1996
+ 1997
+ 1998
+-1999
++Y
++Z
+ 2000
+
+@endtest
+
+@test("It should not fold 10 identical lines")
+@given("file")
+a
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+b
+---
+x
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+y
+
+@whenRun("./bin/testers/diff-tester")
+@expectOutput("stdout")
+--- Expected
++++ Actual
+-a
++x
+ 1
+ 2
+ 3
+ 4
+ 5
+ 6
+ 7
+ 8
+ 9
+ 10
+-b
++y
+
+@endtest
+
+@test("It should fold more than 10 identical lines")
+@given("file")
+a
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+b
+---
+x
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+y
+
+@whenRun("./bin/testers/diff-tester")
+@expectOutput("stdout")
+--- Expected
++++ Actual
+-a
++x
+ 1
+ 2
+ 3
+@@@@ 5 identical lines @@@@
+ 9
+ 10
+ 11
+-b
++y
 
 @endtest
