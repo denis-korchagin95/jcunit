@@ -19,6 +19,7 @@ There are 1 failures:
 --- Expected
 +++ Actual
 [31m-Some output[0m
+\ No newline at end of output
 [32m+No tests executed![0m
 
 Time: {{any}}
@@ -48,6 +49,7 @@ There are 1 failures:
 --- Expected
 +++ Actual
 -Some output
+\ No newline at end of output
 +No tests executed!
 
 Time: {{any}}
@@ -90,6 +92,7 @@ There are 1 failures:
 --- Expected
 +++ Actual
 [31m-Some output[0m
+\ No newline at end of output
 [32m+No tests executed![0m
 
 Time: {{any}}

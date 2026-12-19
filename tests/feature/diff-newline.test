@@ -1,0 +1,80 @@
+@test("It should show a missing newline at the end of output")
+@given("file", filename="some-test.test")
+
+@@test("Missing in actual")
+@@whenRun("/usr/bin/printf", args="hello")
+@@expectOutput("stdout")
+hello
+
+@@endtest
+
+@@test("Missing in expected")
+@@whenRun("/bin/echo", args="hello")
+@@expectOutput("stdout")
+hello
+@@endtest
+
+@@test("Missing in an extra line")
+@@whenRun("/usr/bin/printf", args="a\nb\nc")
+@@expectOutput("stdout")
+a
+b
+
+@@endtest
+
+@@test("Missing in both")
+@@whenRun("/usr/bin/printf", args="hello")
+@@expectOutput("stdout")
+bye
+@@endtest
+
+@@test("Any end")
+@@whenRun("/usr/bin/printf", args="y\nfoo\n")
+@@expectOutput("stdout")
+x
+{{any}}
+@@endtest
+
+@whenRun("./bin/jcunit")
+@expectExitCode("2")
+@expectOutput("stdout")
+FFFFF                                              (100%)
+
+There are 5 failures:
+
+1) some-test.test : Missing in actual
+--- Expected
++++ Actual
+-hello
++hello
+\ No newline at end of output
+2) some-test.test : Missing in expected
+--- Expected
++++ Actual
+-hello
+\ No newline at end of output
++hello
+3) some-test.test : Missing in an extra line
+--- Expected
++++ Actual
+ a
+ b
++c
+\ No newline at end of output
+4) some-test.test : Missing in both
+--- Expected
++++ Actual
+-bye
++hello
+5) some-test.test : Any end
+--- Expected
++++ Actual
+-x
++y
+ {{any}}
+
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 0, Failed: 5, Incomplete: 0
+
+@endtest

@@ -9,4 +9,6 @@
 int pattern_match(const char * pattern, unsigned int pattern_len,
                   const char * actual, unsigned int actual_len);
 
+int pattern_ends_with_any(const char * pattern, unsigned int pattern_len);
+
 #endif /* JCUNIT_MATCH_H */

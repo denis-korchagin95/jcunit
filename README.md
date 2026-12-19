@@ -87,6 +87,8 @@ A test file contains one or more tests. Each test has:
 - `@expectExitCode("2")` — expected exit code (from 0 to 255)
 - `@endtest` — end of test
 
+The last newline of any content is dropped. If the output ends with a newline, leave an empty line before the next directive.
+
 Omit `@given` or use `@given("none")` for testing programs that don't need input files (e.g. `--help` output).
 Use `@given("reference", path="...")` to test with an existing file without inlining its content.
 Use `@given("stdin")` for programs that read from standard input. Without it, the standard input is empty.

@@ -44,6 +44,7 @@ There are 1 failures:
 --- Expected
 +++ Actual
 -Some output
+\ No newline at end of output
 +No tests executed!
 
 Time: {{any}}
@@ -86,6 +87,7 @@ There are 1 failures:
 --- Expected
 +++ Actual
 -Some output
+\ No newline at end of output
 +No tests executed!
 
 Time: {{any}}

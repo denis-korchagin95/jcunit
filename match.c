@@ -134,3 +134,9 @@ int pattern_match(const char * pattern, unsigned int pattern_len, const char * a
 
     return actual_pos == actual_len;
 }
+
+int pattern_ends_with_any(const char * pattern, unsigned int pattern_len)
+{
+    return pattern_len >= PLACEHOLDER_ANY_LEN
+        && detect_placeholder(pattern + pattern_len - PLACEHOLDER_ANY_LEN, PLACEHOLDER_ANY_LEN).kind == PLACEHOLDER_ANY;
+}

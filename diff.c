@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdbool.h>
 #include <string.h>
 
 
@@ -18,6 +19,7 @@ int diff_use_colors = 0;
 struct diff_line {
     const char * start;
     unsigned int len;
+    bool is_newline_missing;   /* it is set only when the other side ends with a newline */
 };
 
 struct diff_lines {
@@ -28,6 +30,14 @@ struct diff_lines {
 
 static unsigned int count_lines(const char * str, unsigned int len);
 static struct diff_lines split_lines(const char * str, unsigned int len);
+static void mark_missing_newline(
+    struct diff_lines * expected,
+    struct diff_lines * actual,
+    const char * exp_str,
+    unsigned int exp_len,
+    const char * act_str,
+    unsigned int act_len
+);
 static int lines_equal(struct diff_line * a, struct diff_line * b);
 static struct diff_lines slice_lines(struct diff_lines * lines, unsigned int start, unsigned int end);
 static void print_changed_lines(FILE * output, struct diff_lines * expected, struct diff_lines * actual);
@@ -48,6 +58,7 @@ void print_diff(FILE * output, struct string * expected, struct string * actual)
 
     exp_lines = split_lines(exp_str, exp_len);
     act_lines = split_lines(act_str, act_len);
+    mark_missing_newline(&exp_lines, &act_lines, exp_str, exp_len, act_str, act_len);
 
     exp_end = exp_lines.count;
     act_end = act_lines.count;
@@ -208,6 +219,7 @@ struct diff_lines split_lines(const char * str, unsigned int len)
         if (str[i] == '\n') {
             result.lines[line_idx].start = line_start;
             result.lines[line_idx].len = (unsigned int)(str + i - line_start);
+            result.lines[line_idx].is_newline_missing = false;
             ++line_idx;
             line_start = str + i + 1;
         }
@@ -216,15 +228,43 @@ struct diff_lines split_lines(const char * str, unsigned int len)
     if (line_start < str + len) {
         result.lines[line_idx].start = line_start;
         result.lines[line_idx].len = (unsigned int)(str + len - line_start);
+        result.lines[line_idx].is_newline_missing = false;
     }
 
     return result;
 }
 
 
+void mark_missing_newline(
+    struct diff_lines * expected,
+    struct diff_lines * actual,
+    const char * exp_str,
+    unsigned int exp_len,
+    const char * act_str,
+    unsigned int act_len
+) {
+    bool has_exp_newline, has_act_newline;
+
+    if (exp_len == 0 || act_len == 0 || pattern_ends_with_any(exp_str, exp_len)) {
+        return;
+    }
+
+    has_exp_newline = exp_str[exp_len - 1] == '\n';
+    has_act_newline = act_str[act_len - 1] == '\n';
+
+    if (has_act_newline && !has_exp_newline) {
+        expected->lines[expected->count - 1].is_newline_missing = true;
+    }
+    if (has_exp_newline && !has_act_newline) {
+        actual->lines[actual->count - 1].is_newline_missing = true;
+    }
+}
+
+
 int lines_equal(struct diff_line * a, struct diff_line * b)
 {
-    return pattern_match(a->start, a->len, b->start, b->len);
+    return a->is_newline_missing == b->is_newline_missing
+        && pattern_match(a->start, a->len, b->start, b->len);
 }
 
 
@@ -261,4 +301,8 @@ void print_line_with_prefix(FILE * output, char prefix, struct diff_line * line)
     }
 
     fprintf(output, "\n");
+
+    if (line->is_newline_missing) {
+        fprintf(output, "\\ No newline at end of output\n");
+    }
 }
