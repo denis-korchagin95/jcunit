@@ -173,6 +173,7 @@ static int serialize_test_suite(FILE * f, struct test_suite * suite)
             if (!write_string_field(f, prt->program_args)) return 0;
             if (!write_string_field(f, prt->expected_stdout)) return 0;
             if (!write_string_field(f, prt->expected_stderr)) return 0;
+            if (!write_uint32(f, prt->expected_exit_code)) return 0;
         }
     }
     return 1;
@@ -233,6 +234,7 @@ static struct test_suite * deserialize_test_suite(
             prt->program_args = buf_read_string_field(buf);
             prt->expected_stdout = buf_read_string_field(buf);
             prt->expected_stderr = buf_read_string_field(buf);
+            if (!buf_read_uint32(buf, &prt->expected_exit_code)) return NULL;
 
             string_protect(prt->given_filename);
             string_protect(prt->given_file_content);

@@ -8,6 +8,7 @@
 @@endtest
 
 @whenRun("./bin/jcunit", args="--run-mode=detail")
+@expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test
          ERROR An error test
@@ -34,6 +35,7 @@ Some output
 @@endtest
 
 @whenRun("./bin/jcunit", args="--run-mode=detail")
+@expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test
           FAIL A fail test

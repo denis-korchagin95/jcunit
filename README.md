@@ -82,11 +82,18 @@ A test file contains one or more tests. Each test has:
 - `@given("stdin")` — pipe content (follows on next lines) to the program's stdin; no file argument is passed
 - `@whenRun("./program")` — program to execute (with the given file as first argument if `@given("file")` or `@given("reference")`)
 - `@expectOutput("stdout")` or `@expectOutput("stderr")` — expected output (follows on next lines); without content, the output must be empty
+- `@expectExitCode("2")` — expected exit code (from 0 to 255)
 - `@endtest` — end of test
 
 Use `@given("none")` for testing programs that don't need input files (e.g. `--help` output).
 Use `@given("reference", path="...")` to test with an existing file without inlining its content.
 Use `@given("stdin")` for programs that read from standard input.
+
+A test fails when its program:
+
+- is terminated by a signal (e.g. `SIGSEGV`), no matter what the test expects;
+- exits with a code other than the one given in `@expectExitCode`;
+- exits with a non-zero code when the test has neither `@expectExitCode` nor a non-empty `@expectOutput("stderr")`.
 
 A test with `@shouldBeSkipped` is **skipped**.
 

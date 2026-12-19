@@ -24,6 +24,7 @@ No sources found!
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
 
@@ -82,6 +83,7 @@ No sources found!
 @@endtest
 
 @whenRun("./bin/jcunit", args="--run-mode=detail")
+@expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test
           FAIL A test with unexpected stderr

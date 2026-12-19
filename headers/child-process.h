@@ -26,7 +26,8 @@ int child_process_run(
     char * argv[],
     struct process_input * stdin_input,
     struct process_output * stdout_output,
-    struct process_output * stderr_output
+    struct process_output * stderr_output,
+    int * signal_number
 );
 
 #endif /* JCUNIT_CHILD_PROCESS_H */

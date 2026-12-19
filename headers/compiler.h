@@ -6,6 +6,7 @@
 #define TEST_FLAG_HAS_THEN      (4)
 #define TEST_FLAG_INCOMPLETE    (8)
 #define TEST_FLAG_SKIPPED       (16)
+#define TEST_FLAG_HAS_EXIT_CODE (32)
 
 #define TEST_KIND_PROGRAM_RUNNER (1)
 
@@ -45,6 +46,7 @@ struct program_runner_test {
     struct string * program_args;
     struct string * expected_stdout;
     struct string * expected_stderr;
+    unsigned int expected_exit_code;   /* it is set only with TEST_FLAG_HAS_EXIT_CODE */
 };
 
 struct test_suite * compile_test_suite(struct source * source);

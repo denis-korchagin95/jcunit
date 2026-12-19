@@ -3,6 +3,7 @@
 #endif
 
 #include <stdio.h>
+#include <string.h>
 #include <assert.h>
 #include <stdbool.h>
 #include <time.h>
@@ -181,6 +182,18 @@ void show_failure_test_result(FILE * output, struct abstract_test_result * test_
 
 void print_exit_code(struct program_runner_test_result * test_result, FILE * output)
 {
+    struct program_runner_test * test = (struct program_runner_test *)test_result->base.test;
+
+    if (test_result->signal_number != 0) {
+        fprintf(output, "[signal] %d (%s)\n", test_result->signal_number, strsignal(test_result->signal_number));
+        return;
+    }
+    if (test->base.flags & TEST_FLAG_HAS_EXIT_CODE) {
+        if (test_result->exit_code != (int)test->expected_exit_code) {
+            fprintf(output, "[exit code] %d, expected %u\n", test_result->exit_code, test->expected_exit_code);
+        }
+        return;
+    }
     if (test_result->exit_code != 0) {
         fprintf(output, "[exit code] %d\n", test_result->exit_code);
     }

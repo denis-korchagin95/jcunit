@@ -20,6 +20,7 @@
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 FFF                                                (100%)
 

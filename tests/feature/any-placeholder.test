@@ -52,6 +52,7 @@ WRONG: {{any}} WRONG
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
 

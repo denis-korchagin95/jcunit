@@ -1,0 +1,126 @@
+@test("It should fail when a program is terminated by a signal")
+@given("file", filename="some-test.test")
+
+@@test("Expected stdout")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="SEGV")
+@@expectOutput("stdout")
+ok
+
+@@endtest
+
+@@test("Expected stderr")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="TERM oops")
+@@expectOutput("stderr")
+oops
+
+@@endtest
+
+@@test("Expected exit code")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="TERM")
+@@expectExitCode("0")
+@@endtest
+
+@whenRun("./bin/jcunit")
+@expectExitCode("2")
+@expectOutput("stdout")
+FFF                                                (100%)
+
+There are 3 failures:
+
+1) some-test.test : Expected stdout
+[signal] 11 ({{any}})
+2) some-test.test : Expected stderr
+[signal] 15 ({{any}})
+3) some-test.test : Expected exit code
+[signal] 15 ({{any}})
+
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 0, Failed: 3, Incomplete: 0
+
+@endtest
+
+@test("It should fail on an unexpected exit code")
+@given("file", filename="some-test.test")
+
+@@test("Non-zero code")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="3")
+@@expectOutput("stdout")
+ok
+
+@@endtest
+
+@@test("Non-zero code with empty stderr")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="3")
+@@expectOutput("stderr")
+@@endtest
+
+@@test("Other non-zero code")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="3")
+@@expectExitCode("2")
+@@endtest
+
+@@test("Zero code")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="0")
+@@expectExitCode("2")
+@@endtest
+
+@@test("Non-zero code instead of zero")
+@@given("none")
+@@whenRun("./testers/terminate.sh", args="3 oops")
+@@expectExitCode("0")
+@@expectOutput("stderr")
+oops
+
+@@endtest
+
+@whenRun("./bin/jcunit", args="--run-mode=detail")
+@expectExitCode("2")
+@expectOutput("stdout")
+Test Suite: some-test.test
+          FAIL Non-zero code
+[exit code] 3
+          FAIL Non-zero code with empty stderr
+[exit code] 3
+          FAIL Other non-zero code
+[exit code] 3, expected 2
+          FAIL Zero code
+[exit code] 0, expected 2
+          FAIL Non-zero code instead of zero
+[exit code] 3, expected 0
+
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 0, Failed: 5, Incomplete: 0
+
+@endtest
+
+@test("It should pass on an expected exit code")
+@given("none")
+@whenRun("./testers/terminate.sh", args="3")
+@expectExitCode("3")
+@expectOutput("stdout")
+ok
+
+@endtest
+
+@test("It should pass on an expected exit code when stderr is not checked")
+@given("none")
+@whenRun("./testers/terminate.sh", args="255 oops")
+@expectExitCode(code="255")
+@endtest
+
+@test("It should pass on a non-zero exit code with an expected error message")
+@given("none")
+@whenRun("./testers/terminate.sh", args="3 oops")
+@expectOutput("stderr")
+oops
+
+@endtest

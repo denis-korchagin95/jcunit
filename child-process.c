@@ -41,7 +41,8 @@ int child_process_run(
     char * argv[],
     struct process_input * stdin_input,
     struct process_output * stdout_output,
-    struct process_output * stderr_output
+    struct process_output * stderr_output,
+    int * signal_number
 ) {
     pid_t pid;
     int status;
@@ -101,11 +102,9 @@ int child_process_run(
 
     waitpid(pid, &status, 0);
 
-    if (WIFEXITED(status)) {
-        return WEXITSTATUS(status);
-    }
+    *signal_number = WIFSIGNALED(status) ? WTERMSIG(status) : 0;
 
-    return -1;
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 0;
 }
 
 bool write_input_chunk(int fd, struct process_input * input, unsigned int * written)

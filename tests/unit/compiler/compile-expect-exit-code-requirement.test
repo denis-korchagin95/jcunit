@@ -1,0 +1,113 @@
+@test("It should show an error on a too big exit code")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode("256")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The exit code must be a number from 0 to 255 for the 'expectExitCode' requirement!
+
+@endtest
+
+@test("It should show an error on a huge exit code")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode("4294967298")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The exit code must be a number from 0 to 255 for the 'expectExitCode' requirement!
+
+@endtest
+
+@test("It should show an error on a negative exit code")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode("-1")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The exit code must be a number from 0 to 255 for the 'expectExitCode' requirement!
+
+@endtest
+
+@test("It should show an error on an empty exit code")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode("")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The exit code must be a number from 0 to 255 for the 'expectExitCode' requirement!
+
+@endtest
+
+@test("It should show an error on 'expectExitCode' without arguments")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode()
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The 'expectExitCode' requirement must have exactly one argument!
+
+@endtest
+
+@test("It should show an error on an unknown argument of 'expectExitCode'")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode(some_unknown_argument="1")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+Unknown named argument 'some_unknown_argument' for the 'expectExitCode' requirement!
+
+@endtest
+
+@test("It should show an error on content of 'expectExitCode'")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode("1")
+some content
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The 'expectExitCode' requirement must not contain any content!
+
+@endtest
+
+@test("It should show an error on duplicate 'expectExitCode'")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectExitCode("1")
+@@expectExitCode("1")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The duplicate 'expectExitCode' requirement for the test 'Some Test Name'!
+
+@endtest

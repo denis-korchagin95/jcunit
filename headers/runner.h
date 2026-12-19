@@ -44,6 +44,7 @@ struct program_runner_test_result {
     struct string * actual_stderr;
     unsigned int error_code;
     int exit_code;
+    int signal_number;
 };
 
 struct abstract_test_result * test_run(struct abstract_test * test);

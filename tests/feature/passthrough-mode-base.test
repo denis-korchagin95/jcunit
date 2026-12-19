@@ -8,6 +8,7 @@
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 E                                                  (100%)
 
@@ -37,6 +38,7 @@ Some output
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
 

@@ -38,9 +38,11 @@ static void try_to_run_program(
     struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output,
-    int * exit_code
+    int * exit_code,
+    int * signal_number
 );
 static bool is_test_passes(struct string * expected, struct process_output * output);
+static bool is_exit_expected(struct program_runner_test * test, int exit_code, int signal_number);
 static struct abstract_test_result * run_incomplete_test(struct abstract_test * test);
 static struct abstract_test_result * run_skipped_test(struct abstract_test * test);
 
@@ -139,7 +141,8 @@ void try_to_run_program(
     struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output,
-    int * exit_code
+    int * exit_code,
+    int * signal_number
 ) {
     static char * args[MAX_ARGS] = {0};
     static char extra_args_buf[1024];
@@ -156,6 +159,7 @@ void try_to_run_program(
     stderr_output->len = 0;
 
     *exit_code = 0;
+    *signal_number = 0;
 
     args[argc++] = (char *)program;
 
@@ -240,7 +244,14 @@ void try_to_run_program(
         }
 
         if (try_to_run) {
-            *exit_code = child_process_run(args[0], args, stdin_input, stdout_output, stderr_output);
+            *exit_code = child_process_run(
+                args[0],
+                args,
+                stdin_input,
+                stdout_output,
+                stderr_output,
+                signal_number
+            );
         }
     }
 }
@@ -250,6 +261,18 @@ bool is_test_passes(struct string * expected, struct process_output * output)
     return expected != NULL
         && pattern_match(expected->value, expected->len,
                          (const char *)output->buffer, output->len);
+}
+
+bool is_exit_expected(struct program_runner_test * test, int exit_code, int signal_number)
+{
+    if (signal_number != 0) {
+        return false;
+    }
+    if (test->base.flags & TEST_FLAG_HAS_EXIT_CODE) {
+        return exit_code == (int)test->expected_exit_code;
+    }
+    /* an expected error message means that the program is expected to fail */
+    return exit_code == 0 || (test->expected_stderr != NULL && test->expected_stderr->len > 0);
 }
 
 struct tests_results * make_tests_results(unsigned int total_tests_count)
@@ -307,7 +330,7 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
     struct process_input * stdin_input = NULL;
     struct string * executable = this_test->program_path;
     struct program_runner_test_result * test_result;
-    int child_exit_code;
+    int child_exit_code, child_signal_number;
     bool pass;
 
     test_result = make_program_runner_test_result(this_test);
@@ -338,7 +361,8 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
         stdin_input,
         &stdout_output,
         &stderr_output,
-        &child_exit_code
+        &child_exit_code,
+        &child_signal_number
     );
 
     if (this_test->given_type == TEST_PROGRAM_RUNNER_GIVEN_TYPE_FILE) {
@@ -346,6 +370,7 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
     }
 
     test_result->exit_code = child_exit_code;
+    test_result->signal_number = child_signal_number;
     test_result->error_code = stdout_output.error_code;
     if (test_result->error_code == ERROR_CODE_NONE && this_test->expected_stderr != NULL) {
         test_result->error_code = stderr_output.error_code;
@@ -383,11 +408,8 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
         }
     }
 
-    /* non-zero exit code with unexpected stderr is a failure */
-    if (pass && child_exit_code != 0 && stderr_output.len > 0) {
-        if (this_test->expected_stderr == NULL) {
-            pass = false;
-        }
+    if (!is_exit_expected(this_test, child_exit_code, child_signal_number)) {
+        pass = false;
     }
 
     test_result->base.status = pass ? TEST_RESULT_STATUS_PASS : TEST_RESULT_STATUS_FAILURE;

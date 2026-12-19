@@ -14,7 +14,10 @@
 #define WHEN_RUN_REQUIREMENT_NAME           "whenRun"
 #define GIVEN_REQUIREMENT_NAME              "given"
 #define EXPECT_OUTPUT_REQUIREMENT_NAME      "expectOutput"
+#define EXPECT_EXIT_CODE_REQUIREMENT_NAME   "expectExitCode"
 #define SHOULD_BE_SKIPPED_REQUIREMENT_NAME  "shouldBeSkipped"
+
+#define MAX_EXIT_CODE (255)
 
 #define TEST_PROGRAM_RUNNER_STREAM_STDOUT_NAME  "stdout"
 #define TEST_PROGRAM_RUNNER_STREAM_STDERR_NAME  "stderr"
@@ -44,6 +47,7 @@ static struct ast_requirement * find_ast_requirement_by_name(
 static test_compiler_func * resolve_test_compiler_func(struct ast_test * ast_test);
 static test_requirement_compiler_func * resolve_test_requirement_compiler(struct ast_requirement * requirement);
 static int resolve_stream_code_by_name(struct string * name);
+static bool parse_exit_code(struct string * source, unsigned int * exit_code);
 
 static struct test_suite * make_test_suite(struct source * source, const char * name, unsigned int tests_count);
 static struct program_runner_test * make_program_runner_test(void);
@@ -52,6 +56,7 @@ static struct program_runner_test * make_program_runner_test(void);
 static void given_test_requirement_compiler(struct test_requirement_compiler_context * context);
 static void when_run_requirement_compiler(struct test_requirement_compiler_context * context);
 static void expect_output_requirement_compiler(struct test_requirement_compiler_context * context);
+static void expect_exit_code_requirement_compiler(struct test_requirement_compiler_context * context);
 static void should_be_skipped_requirement_compiler(struct test_requirement_compiler_context * context);
 static void unknown_test_requirement_compiler(struct test_requirement_compiler_context * context);
 static void duplicate_requirement_error(struct test_requirement_compiler_context * context);
@@ -204,6 +209,9 @@ test_requirement_compiler_func * resolve_test_requirement_compiler(struct ast_re
     }
     if (strcmp(EXPECT_OUTPUT_REQUIREMENT_NAME, requirement_name) == 0) {
         return expect_output_requirement_compiler;
+    }
+    if (strcmp(EXPECT_EXIT_CODE_REQUIREMENT_NAME, requirement_name) == 0) {
+        return expect_exit_code_requirement_compiler;
     }
     if (strcmp(SHOULD_BE_SKIPPED_REQUIREMENT_NAME, requirement_name) == 0) {
         return should_be_skipped_requirement_compiler;
@@ -412,6 +420,53 @@ void expect_output_requirement_compiler(struct test_requirement_compiler_context
     }
     context->test->base.flags |= TEST_FLAG_HAS_THEN;
     string_protect(content);
+}
+
+void expect_exit_code_requirement_compiler(struct test_requirement_compiler_context * context)
+{
+    struct ast_requirement_argument * argument;
+
+    if (context->test->base.flags & TEST_FLAG_HAS_EXIT_CODE) {
+        duplicate_requirement_error(context);
+    }
+    if (context->requirement->content != NULL) {
+        jcunit_fatal_error("The 'expectExitCode' requirement must not contain any content!");
+    }
+    if (slist_count(&context->requirement->arguments) != 1) {
+        jcunit_fatal_error("The 'expectExitCode' requirement must have exactly one argument!");
+    }
+    argument = list_get_owner(
+        context->requirement->arguments.next,
+        struct ast_requirement_argument,
+        list_entry
+    );
+    if (argument->name != NULL && strcmp("code", argument->name->value) != 0) {
+        jcunit_fatal_error("Unknown named argument '%s' for the 'expectExitCode' requirement!", argument->name->value);
+    }
+    if (!parse_exit_code(argument->value, &context->test->expected_exit_code)) {
+        jcunit_fatal_error(
+            "The exit code must be a number from 0 to %d for the 'expectExitCode' requirement!",
+            MAX_EXIT_CODE
+        );
+    }
+    context->test->base.flags |= TEST_FLAG_HAS_EXIT_CODE | TEST_FLAG_HAS_THEN;
+}
+
+bool parse_exit_code(struct string * source, unsigned int * exit_code)
+{
+    unsigned int i, result = 0;
+
+    for (i = 0; i < source->len; ++i) {
+        if (source->value[i] < '0' || source->value[i] > '9') {
+            return false;
+        }
+        result = result * 10 + (unsigned int)(source->value[i] - '0');
+        if (result > MAX_EXIT_CODE) {
+            return false;
+        }
+    }
+    *exit_code = result;
+    return source->len > 0;
 }
 
 void should_be_skipped_requirement_compiler(struct test_requirement_compiler_context * context)

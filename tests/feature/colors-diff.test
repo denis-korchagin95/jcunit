@@ -9,6 +9,7 @@ Some output
 @@endtest
 
 @whenRun("./bin/jcunit", args="--colors")
+@expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
 
@@ -37,6 +38,7 @@ Some output
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
 
@@ -71,6 +73,7 @@ Some output
 @@endtest
 
 @whenRun("./bin/jcunit", args="--colors")
+@expectExitCode("2")
 @expectOutput("stdout")
 EF                                                 (100%)
 

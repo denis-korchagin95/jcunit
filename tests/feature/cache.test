@@ -70,6 +70,7 @@ There is no any requirement provided for test!
 @@endtest
 
 @whenRun("./bin/jcunit", args="--no-cache")
+@expectExitCode("2")
 @expectOutput("stdout")
 .E                                                 (100%)
 
