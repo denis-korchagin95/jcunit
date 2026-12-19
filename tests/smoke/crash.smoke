@@ -1,0 +1,6 @@
+@test("It must fail because of the crash")
+@whenRun("./testers/terminate.sh", args="SEGV")
+@expectOutput("stdout")
+ok
+
+@endtest

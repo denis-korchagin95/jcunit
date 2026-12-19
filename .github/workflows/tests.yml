@@ -19,5 +19,8 @@ jobs:
       - name: Build testers
         run: make build-testers
 
+      - name: Run smoke test
+        run: ./testers/smoke.sh
+
       - name: Run tests
         run: ./bin/jcunit --no-cache ./tests

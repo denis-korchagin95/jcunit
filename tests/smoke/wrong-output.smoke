@@ -1,0 +1,6 @@
+@test("It must fail because of the wrong output")
+@whenRun("/bin/echo", args="hello")
+@expectOutput("stdout")
+bye
+
+@endtest

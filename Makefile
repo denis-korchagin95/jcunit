@@ -100,6 +100,11 @@ dependencies:
 test:
 	$(BIN)$(PROGRAM) --colors tests/
 
+smoke:
+	./$(TESTERS_PATH)smoke.sh $(BIN)$(PROGRAM)
+
+check: smoke test
+
 rebuild: clean build build-testers
 
 test-clean: rebuild test

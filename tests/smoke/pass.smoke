@@ -1,0 +1,6 @@
+@test("It must pass")
+@whenRun("/bin/echo", args="hello")
+@expectOutput("stdout")
+hello
+
+@endtest
