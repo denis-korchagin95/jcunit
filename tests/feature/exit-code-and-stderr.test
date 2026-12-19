@@ -5,7 +5,7 @@
 
 @whenRun("./bin/jcunit")
 @expectOutput("stderr")
-Expected a directive!
+{{any}}:2: An unterminated test!
 
 @endtest
 
@@ -35,7 +35,7 @@ There are 1 failures:
 +++ Actual
 -No sources found!
 [exit code] 1
-[stderr] Expected a directive!
+[stderr] {{any}}:2: An unterminated test!
 
 Time: {{any}}
 FAILED!
@@ -54,7 +54,7 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 
 @@whenRun("./bin/jcunit")
 @@expectOutput("stderr")
-There is no any requirement provided for test!
+{{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
@@ -91,7 +91,7 @@ Test Suite: some-test.test
 +++ Actual
 -No sources found!
 [exit code] 1
-[stderr] Expected a directive!
+[stderr] {{any}}:2: An unterminated test!
 
 Time: {{any}}
 FAILED!

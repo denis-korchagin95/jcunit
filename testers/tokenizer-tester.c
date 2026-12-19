@@ -20,8 +20,6 @@ int main(int argc, char * argv[])
 
     memory_blob_pool_init_pools();
 
-    init_tokenizer();
-
     struct tokenizer_context context;
     init_tokenizer_context(&context, argv[1]);
 

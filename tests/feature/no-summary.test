@@ -9,7 +9,7 @@
 
 @@whenRun("./bin/jcunit")
 @@expectOutput("stderr")
-There is no any requirement provided for test!
+{{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
@@ -57,7 +57,7 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @@whenRun("./bin/jcunit")
 @@expectOutput("stderr")
-There is no any requirement provided for test!
+{{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
@@ -91,7 +91,7 @@ Test Suite: some-test.test
 
 @@whenRun("./bin/jcunit")
 @@expectOutput("stderr")
-There is no any requirement provided for test!
+{{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 

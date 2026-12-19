@@ -7,7 +7,7 @@
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Cannot find any compiler to compile the test!
+{{any}}:2: Cannot find any compiler to compile the test!
 
 @endtest
 
@@ -20,7 +20,7 @@ Cannot find any compiler to compile the test!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Cannot be both definition of 'name' named and unnamed for the 'test' directive!
+{{any}}:2: Cannot be both definition of 'name' named and unnamed for the 'test' directive!
 
 @endtest
 
@@ -33,7 +33,7 @@ Cannot be both definition of 'name' named and unnamed for the 'test' directive!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Unknown named argument 'some_unknown_argument' for the 'test' directive!
+{{any}}:2: Unknown named argument 'some_unknown_argument' for the 'test' directive!
 
 @endtest
 
@@ -46,7 +46,7 @@ Unknown named argument 'some_unknown_argument' for the 'test' directive!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The 'name' cannot be empty for the 'test' directive!
+{{any}}:2: The 'name' cannot be empty for the 'test' directive!
 
 @endtest
 
@@ -60,7 +60,7 @@ The 'name' cannot be empty for the 'test' directive!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-An unknown 'some_unknown_requirement' requirement for the test 'Some Test Name'!
+{{any}}:3: An unknown 'some_unknown_requirement' requirement for the test 'Some Test Name'!
 
 @endtest
 
@@ -73,7 +73,7 @@ An unknown 'some_unknown_requirement' requirement for the test 'Some Test Name'!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Missing the 'name' named argument (can be unnamed) for the 'test' directive!
+{{any}}:2: Missing the 'name' named argument (can be unnamed) for the 'test' directive!
 
 @endtest
 
@@ -88,7 +88,7 @@ Missing the 'name' named argument (can be unnamed) for the 'test' directive!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The duplicate 'shouldBeSkipped' requirement for the test 'Some Test Name'!
+{{any}}:4: The duplicate 'shouldBeSkipped' requirement for the test 'Some Test Name'!
 
 @endtest
 
@@ -101,7 +101,7 @@ The duplicate 'shouldBeSkipped' requirement for the test 'Some Test Name'!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directive!
+{{any}}:2: The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directive!
 
 @endtest
 
@@ -114,7 +114,7 @@ The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directi
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directive!
+{{any}}:2: The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directive!
 
 @endtest
 
@@ -127,6 +127,6 @@ The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directi
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Cannot be redefinition of 'timeout' for the 'test' directive!
+{{any}}:2: Cannot be redefinition of 'timeout' for the 'test' directive!
 
 @endtest

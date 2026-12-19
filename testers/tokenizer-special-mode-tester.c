@@ -35,8 +35,6 @@ int main(int argc, char * argv[])
         }
     }
 
-    init_tokenizer();
-
     struct tokenizer_context context;
     init_tokenizer_context(&context, argv[1]);
 

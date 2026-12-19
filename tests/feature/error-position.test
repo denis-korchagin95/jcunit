@@ -1,0 +1,58 @@
+@test("It should show the file and the line of an error after other tests")
+@given("file", filename="broken.test")
+@@test("First test")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+first line
+
+third line
+@@endtest
+
+
+@@test("Second test")
+@@whenRun("/bin/echo")
+@@expectOutput("stdot")
+@@endtest
+
+@whenRun("./bin/jcunit")
+@expectOutput("stderr")
+{{any}}/broken.test:12: The unknown stream name "stdot" for 'expectOutput' requirement!
+
+@endtest
+
+@test("It should show the line of the test which has no end")
+@given("file", filename="broken.test")
+@@test("First test")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+first line
+
+third line
+@@endtest
+
+@@test("Second test")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+some text
+@whenRun("./bin/jcunit")
+@expectOutput("stderr")
+{{any}}/broken.test:9: An unterminated test!
+
+@endtest
+
+@test("It should show the line of a misplaced text between tests")
+@given("file", filename="broken.test")
+@@test("First test")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+first line
+
+third line
+@@endtest
+some text
+
+@whenRun("./bin/jcunit")
+@expectOutput("stderr")
+{{any}}/broken.test:8: Expected a directive!
+
+@endtest

@@ -48,7 +48,7 @@ There are 1 failures:
 --- Expected
 +++ Actual
 -Some output
-+Expected a directive!
++{{any}}:2: An unterminated test!
 [exit code] 1
 
 Time: {{any}}
@@ -69,7 +69,7 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 
 @@whenRun("./bin/jcunit")
 @@expectOutput("stderr")
-There is no any requirement provided for test!
+{{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 

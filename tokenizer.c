@@ -10,20 +10,40 @@
 #include "headers/allocator.h"
 
 
-struct token newline_token = {0}, eof_token = {0};
+static struct token * make_token(struct tokenizer_context * context, int kind);
+static struct token * make_char_token(struct tokenizer_context * context, int kind, int ch);
+static struct source_position get_current_position(struct tokenizer_context * context);
 
-struct token * token_alloc(void)
+
+struct token * make_token(struct tokenizer_context * context, int kind)
 {
     struct token * token = memory_blob_pool_alloc_zeroed(&memory_pool, sizeof(struct token));
+    token->kind = kind;
+    token->line = context->token_line;
     return token;
 }
 
-struct token * make_punctuator_token(const int ch)
+struct token * make_char_token(struct tokenizer_context * context, int kind, int ch)
 {
-    struct token * token = token_alloc();
-    token->kind = TOKEN_KIND_PUNCTUATOR;
+    struct token * token = make_token(context, kind);
     token->content.ch = ch;
     return token;
+}
+
+struct source_position get_current_position(struct tokenizer_context * context)
+{
+    struct source_position position;
+    position.filename = context->filename;
+    position.line = context->token_line;
+    return position;
+}
+
+struct source_position get_token_position(struct tokenizer_context * context, struct token * token)
+{
+    struct source_position position;
+    position.filename = context->filename;
+    position.line = token->line;
+    return position;
 }
 
 struct token * get_one_string(struct tokenizer_context * context, int ch)
@@ -34,20 +54,19 @@ struct token * get_one_string(struct tokenizer_context * context, int ch)
     unsigned int len = 0;
     while (len < MAX_STRING_LEN && ch != '"') {
         if (ch == EOF) {
-            jcunit_fatal_error("Unterminated string!");
+            jcunit_fatal_error_at(get_current_position(context), "Unterminated string!");
         }
         if (ch == '\n') {
-            jcunit_fatal_error("Newline inside the string!");
+            jcunit_fatal_error_at(get_current_position(context), "Newline inside the string!");
         }
         *w++ = (char)ch;
         ++len;
         ch = get_one_char(context);
     }
     if (len >= MAX_STRING_LEN) {
-        jcunit_fatal_error("Too long string!");
+        jcunit_fatal_error_at(get_current_position(context), "Too long string!");
     }
-    struct token * token = token_alloc();
-    token->kind = TOKEN_KIND_STRING;
+    struct token * token = make_token(context, TOKEN_KIND_STRING);
     token->content.string = make_string(buffer, len);
     return token;
 }
@@ -59,6 +78,7 @@ void init_tokenizer_context(struct tokenizer_context * context, const char * fil
 
     memset(context, 0, sizeof(struct tokenizer_context));
     context->filename = filename;
+    context->line = 1;
 
     context->source = fopen(filename, "r");
 
@@ -75,20 +95,15 @@ void free_tokenizer_context(struct tokenizer_context * context)
     fclose(context->source);
 }
 
-void init_tokenizer(void)
-{
-    eof_token.kind = TOKEN_KIND_EOF;
-    eof_token.content.ch = EOF;
-
-    newline_token.kind = TOKEN_KIND_NEWLINE;
-    newline_token.content.ch = '\n';
-}
-
 int get_one_char(struct tokenizer_context * context)
 {
-    if (context->char_buffer_pos > 0)
-        return context->char_buffer[--context->char_buffer_pos];
-    return fgetc(context->source);
+    int ch = context->char_buffer_pos > 0
+        ? context->char_buffer[--context->char_buffer_pos]
+        : fgetc(context->source);
+    if (ch == '\n') {
+        ++context->line;
+    }
+    return ch;
 }
 
 void unget_one_char(struct tokenizer_context * context, int ch)
@@ -96,6 +111,9 @@ void unget_one_char(struct tokenizer_context * context, int ch)
     assert(context->char_buffer_pos < MAX_CHAR_BUFFER_SIZE);
     if (context->char_buffer_pos >= MAX_CHAR_BUFFER_SIZE) {
         jcunit_fatal_error("The char buffer is overflow!");
+    }
+    if (ch == '\n') {
+        --context->line;
     }
     if (ch != EOF)
         context->char_buffer[context->char_buffer_pos++] = (char)ch;
@@ -108,7 +126,7 @@ int peek_one_char(struct tokenizer_context * context)
     return ch;
 }
 
-struct token * get_one_name(struct tokenizer_context * context, int ch, unsigned int token_kind)
+struct token * get_one_name(struct tokenizer_context * context, int ch, int token_kind)
 {
     static char buffer[MAX_NAME_LEN] = {0};
 
@@ -120,7 +138,7 @@ struct token * get_one_name(struct tokenizer_context * context, int ch, unsigned
         *w++ = (char)ch;
         ++len;
         if (len >= MAX_NAME_LEN) {
-            jcunit_fatal_error("Too long name '%.*s' exceed %d characters!", len, buffer, MAX_NAME_LEN);
+            jcunit_fatal_error_at(get_current_position(context), "Too long name '%.*s' exceed %d characters!", len, buffer, MAX_NAME_LEN);
         }
         ch = get_one_char(context);
         if (!is_name_char(ch)) {
@@ -129,8 +147,7 @@ struct token * get_one_name(struct tokenizer_context * context, int ch, unsigned
     }
     unget_one_char(context, ch);
 
-    struct token * token = token_alloc();
-    token->kind = token_kind;
+    struct token * token = make_token(context, token_kind);
     token->content.string = make_string(buffer, len);
     return token;
 }
@@ -140,10 +157,12 @@ struct token * get_one_token(struct tokenizer_context * context)
     if (context->token_buffer_pos > 0)
         return context->token_buffer[--context->token_buffer_pos];
 
+    context->token_line = context->line;
+
     int ch = get_one_char(context);
 
     if (ch == EOF) {
-        return &eof_token;
+        return make_char_token(context, TOKEN_KIND_EOF, ch);
     }
 
     if (ch == '@') {
@@ -163,23 +182,23 @@ struct token * get_one_token(struct tokenizer_context * context)
     }
 
     if (ch == '\n') {
-        return &newline_token;
+        return make_char_token(context, TOKEN_KIND_NEWLINE, ch);
     }
 
     if (ch == ',') {
-        return make_punctuator_token(ch);
+        return make_char_token(context, TOKEN_KIND_PUNCTUATOR, ch);
     }
 
     if (ch == '(') {
-        return make_punctuator_token(ch);
+        return make_char_token(context, TOKEN_KIND_PUNCTUATOR, ch);
     }
 
     if (ch == ')') {
-        return make_punctuator_token(ch);
+        return make_char_token(context, TOKEN_KIND_PUNCTUATOR, ch);
     }
 
     if (ch == '=') {
-        return make_punctuator_token(ch);
+        return make_char_token(context, TOKEN_KIND_PUNCTUATOR, ch);
     }
 
     if (ch == '"') {
@@ -190,13 +209,8 @@ struct token * get_one_token(struct tokenizer_context * context)
         return get_one_name(context, ch, TOKEN_KIND_NAME);
     }
 
-    struct token * token = NULL;
-
 character:
-    token = memory_blob_pool_alloc_zeroed(&memory_pool, sizeof(struct token));
-    token->kind = TOKEN_KIND_CHARACTER;
-    token->content.ch = ch;
-    return token;
+    return make_char_token(context, TOKEN_KIND_CHARACTER, ch);
 }
 
 void unget_one_token(struct tokenizer_context * context, struct token * token)

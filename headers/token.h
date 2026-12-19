@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+#include "errors.h"
+
 #define TOKEN_KIND_EOF          (-1)
 #define TOKEN_KIND_DIRECTIVE    (1)
 #define TOKEN_KIND_PUNCTUATOR   (2)
@@ -30,13 +32,14 @@
 
 #define is_token_string(token) ((token)->kind == TOKEN_KIND_STRING)
 #define is_token_directive(token) ((token)->kind == TOKEN_KIND_DIRECTIVE)
-#define is_token_eof(token) ((token) == &eof_token)
-#define is_token_newline(token) ((token) == &newline_token)
+#define is_token_eof(token) ((token)->kind == TOKEN_KIND_EOF)
+#define is_token_newline(token) ((token)->kind == TOKEN_KIND_NEWLINE)
 #define is_token_name(token) ((token)->kind == TOKEN_KIND_NAME)
 
 struct token
 {
-    unsigned int kind;
+    int kind;
+    unsigned int line;
     union
     {
         int ch;
@@ -48,16 +51,14 @@ struct tokenizer_context
 {
     const char * filename;
     FILE * source;
+    unsigned int line;
+    unsigned int token_line;
     struct token * token_buffer[MAX_TOKEN_BUFFER_SIZE];
     unsigned int token_buffer_pos;
     char char_buffer[MAX_CHAR_BUFFER_SIZE];
     unsigned int char_buffer_pos;
     unsigned int mode;
 };
-
-extern struct token newline_token, eof_token;
-
-void init_tokenizer(void);
 
 void init_tokenizer_context(struct tokenizer_context * context, const char * filename);
 void free_tokenizer_context(struct tokenizer_context * context);
@@ -69,6 +70,8 @@ int peek_one_char(struct tokenizer_context * context);
 struct token * get_one_token(struct tokenizer_context * context);
 void unget_one_token(struct tokenizer_context * context, struct token * token);
 struct token * peek_one_token(struct tokenizer_context * context);
+
+struct source_position get_token_position(struct tokenizer_context * context, struct token * token);
 
 bool is_token_directive_equals(struct token * token, const char * directive_name);
 bool is_token_punctuator(struct token * token, int ch);

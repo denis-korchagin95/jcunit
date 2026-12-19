@@ -102,7 +102,7 @@ Name
 it_a_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very___very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_long_name
 @whenRun("./bin/testers/tokenizer-tester")
 @expectOutput("stderr")
-Too long name 'it_a_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very___very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_long_name' exceed 256 characters!
+{{any}}:1: Too long name 'it_a_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_very___very_very_very_very_very_very_very_very_very_very_very_very_very_very_very_long_name' exceed 256 characters!
 
 @endtest
 
@@ -162,7 +162,7 @@ Too long name 'it_a_very_very_very_very_very_very_very_very_very_very_very_very_
 "some
 @whenRun("./bin/testers/tokenizer-tester")
 @expectOutput("stderr")
-Unterminated string!
+{{any}}:1: Unterminated string!
 
 @endtest
 
@@ -172,7 +172,7 @@ Unterminated string!
  string"
 @whenRun("./bin/testers/tokenizer-tester")
 @expectOutput("stderr")
-Newline inside the string!
+{{any}}:1: Newline inside the string!
 
 @endtest
 
@@ -181,6 +181,6 @@ Newline inside the string!
 "some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some long string some"
 @whenRun("./bin/testers/tokenizer-tester")
 @expectOutput("stderr")
-Too long string!
+{{any}}:1: Too long string!
 
 @endtest

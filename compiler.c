@@ -123,7 +123,7 @@ struct abstract_test * compile_test(struct ast_test * ast_test)
 
     test_compiler_func * test_compiler = resolve_test_compiler_func(ast_test);
     if (test_compiler == NULL) {
-        jcunit_fatal_error("Cannot find any compiler to compile the test!");
+        jcunit_fatal_error_at(ast_test->position, "Cannot find any compiler to compile the test!");
     }
     struct abstract_test * test = test_compiler(ast_test);
 
@@ -185,7 +185,10 @@ struct abstract_test * program_runner_test_compiler(struct ast_test * ast_test)
             || test->given_type == TEST_PROGRAM_RUNNER_GIVEN_TYPE_STDIN
         )
     ) {
-        jcunit_fatal_error("The '{{file}}' placeholder in args requires a file-based given (\"file\" or \"reference\"), not \"none\" or \"stdin\"!");
+        jcunit_fatal_error_at(
+            find_ast_requirement_by_name(ast_test, WHEN_RUN_REQUIREMENT_NAME)->position,
+            "The '{{file}}' placeholder in args requires a file-based given (\"file\" or \"reference\"), not \"none\" or \"stdin\"!"
+        );
     }
     return (struct abstract_test *) test;
 }
@@ -236,42 +239,42 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
         }
         if (strcmp("type", argument->name->value) == 0) {
             if (given_type != NULL) {
-                jcunit_fatal_error("Cannot be both definition of 'type' named and unnamed or redefinition of 'type' for the 'given' requirement!");
+                jcunit_fatal_error_at(context->requirement->position, "Cannot be both definition of 'type' named and unnamed or redefinition of 'type' for the 'given' requirement!");
             }
             given_type = argument->value;
             continue;
         }
         if (strcmp("filename", argument->name->value) == 0) {
             if (given_filename != NULL) {
-                jcunit_fatal_error("Cannot be both redefinition of 'filename' for the 'given' requirement!");
+                jcunit_fatal_error_at(context->requirement->position, "Cannot be both redefinition of 'filename' for the 'given' requirement!");
             }
             given_filename = argument->value;
             continue;
         }
         if (strcmp("path", argument->name->value) == 0) {
             if (given_path != NULL) {
-                jcunit_fatal_error("Cannot be both redefinition of 'path' for the 'given' requirement!");
+                jcunit_fatal_error_at(context->requirement->position, "Cannot be both redefinition of 'path' for the 'given' requirement!");
             }
             given_path = argument->value;
             continue;
         }
-        jcunit_fatal_error("Unknown named argument '%s' for the 'given' requirement!", argument->name->value);
+        jcunit_fatal_error_at(context->requirement->position, "Unknown named argument '%s' for the 'given' requirement!", argument->name->value);
     });
     if (given_type == NULL) {
-        jcunit_fatal_error("Missing the 'type' named argument (can be unnamed) for the 'given' requirement!");
+        jcunit_fatal_error_at(context->requirement->position, "Missing the 'type' named argument (can be unnamed) for the 'given' requirement!");
     }
     if (given_type->len == 0) {
-        jcunit_fatal_error("The type cannot be empty for the 'given' requirement!");
+        jcunit_fatal_error_at(context->requirement->position, "The type cannot be empty for the 'given' requirement!");
     }
     if (string_equals_with_cstring(given_type, "none")) {
         if (given_filename != NULL) {
-            jcunit_fatal_error("The 'filename' argument is not allowed for 'none' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The 'filename' argument is not allowed for 'none' given type!");
         }
         if (given_path != NULL) {
-            jcunit_fatal_error("The 'path' argument is not allowed for 'none' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The 'path' argument is not allowed for 'none' given type!");
         }
         if (context->requirement->content != NULL) {
-            jcunit_fatal_error("The content is not allowed for 'none' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The content is not allowed for 'none' given type!");
         }
         context->test->given_type = TEST_PROGRAM_RUNNER_GIVEN_TYPE_NONE;
         context->test->base.flags |= TEST_FLAG_HAS_GIVEN;
@@ -279,13 +282,13 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
     }
     if (string_equals_with_cstring(given_type, "reference")) {
         if (given_path == NULL || given_path->len == 0) {
-            jcunit_fatal_error("The 'path' argument is required for 'reference' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The 'path' argument is required for 'reference' given type!");
         }
         if (given_filename != NULL) {
-            jcunit_fatal_error("The 'filename' argument is not allowed for 'reference' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The 'filename' argument is not allowed for 'reference' given type!");
         }
         if (context->requirement->content != NULL) {
-            jcunit_fatal_error("The content is not allowed for 'reference' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The content is not allowed for 'reference' given type!");
         }
         context->test->given_type = TEST_PROGRAM_RUNNER_GIVEN_TYPE_REFERENCE;
         context->test->given_path = given_path;
@@ -295,10 +298,10 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
     }
     if (string_equals_with_cstring(given_type, "stdin")) {
         if (given_filename != NULL) {
-            jcunit_fatal_error("The 'filename' argument is not allowed for 'stdin' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The 'filename' argument is not allowed for 'stdin' given type!");
         }
         if (given_path != NULL) {
-            jcunit_fatal_error("The 'path' argument is not allowed for 'stdin' given type!");
+            jcunit_fatal_error_at(context->requirement->position, "The 'path' argument is not allowed for 'stdin' given type!");
         }
         context->test->given_type = TEST_PROGRAM_RUNNER_GIVEN_TYPE_STDIN;
         context->test->given_file_content = context->requirement->content;
@@ -307,17 +310,17 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
         return;
     }
     if (!string_equals_with_cstring(given_type, "file")) {
-        jcunit_fatal_error("The unknown \"%s\" given type!", given_type->value);
+        jcunit_fatal_error_at(context->requirement->position, "The unknown \"%s\" given type!", given_type->value);
     }
     if (given_path != NULL) {
-        jcunit_fatal_error("The 'path' argument is not allowed for 'file' given type!");
+        jcunit_fatal_error_at(context->requirement->position, "The 'path' argument is not allowed for 'file' given type!");
     }
     if (given_filename != NULL) {
         if (given_filename->len == 0) {
-            jcunit_fatal_error("The filename cannot be empty for the 'given' requirement!");
+            jcunit_fatal_error_at(context->requirement->position, "The filename cannot be empty for the 'given' requirement!");
         }
         if (strchr(given_filename->value, '/') != NULL) {
-            jcunit_fatal_error("Cannot be any path separators in 'filename' argument of the 'given' requirement!");
+            jcunit_fatal_error_at(context->requirement->position, "Cannot be any path separators in 'filename' argument of the 'given' requirement!");
         }
     }
     context->test->given_type = TEST_PROGRAM_RUNNER_GIVEN_TYPE_FILE;
@@ -334,7 +337,7 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
         duplicate_requirement_error(context);
     }
     if (context->requirement->content != NULL) {
-        jcunit_fatal_error("The 'whenRun' requirement must not contain any content!");
+        jcunit_fatal_error_at(context->requirement->position, "The 'whenRun' requirement must not contain any content!");
     }
     struct string * program = NULL, * args = NULL;
     slist_foreach(argument_iterator, &context->requirement->arguments, {
@@ -349,7 +352,7 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
         }
         if (strcmp("program", argument->name->value) == 0) {
             if (program != NULL) {
-                jcunit_fatal_error("Cannot be both definition of 'program' named and unnamed for the 'whenRun' requirement!");
+                jcunit_fatal_error_at(context->requirement->position, "Cannot be both definition of 'program' named and unnamed for the 'whenRun' requirement!");
             }
             program = argument->value;
             continue;
@@ -358,16 +361,16 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
             args = argument->value;
             continue;
         }
-        jcunit_fatal_error("Unknown named argument '%s' for the 'whenRun' requirement!", argument->name->value);
+        jcunit_fatal_error_at(context->requirement->position, "Unknown named argument '%s' for the 'whenRun' requirement!", argument->name->value);
     });
     if (program == NULL) {
-        jcunit_fatal_error("Missing the 'program' named argument (can be unnamed) for the 'whenRun' requirement!");
+        jcunit_fatal_error_at(context->requirement->position, "Missing the 'program' named argument (can be unnamed) for the 'whenRun' requirement!");
     }
     if (program->len == 0) {
-        jcunit_fatal_error("The program cannot be empty for the 'whenRun' requirement!");
+        jcunit_fatal_error_at(context->requirement->position, "The program cannot be empty for the 'whenRun' requirement!");
     }
     if (args != NULL && args->len == 0) {
-        jcunit_fatal_error("The args cannot be empty for the 'whenRun' requirement!");
+        jcunit_fatal_error_at(context->requirement->position, "The args cannot be empty for the 'whenRun' requirement!");
     }
     context->test->program_path = program;
     context->test->program_args = args;
@@ -381,7 +384,7 @@ void expect_output_requirement_compiler(struct test_requirement_compiler_context
     struct string * content = context->requirement->content;
     unsigned int arguments_count = slist_count(&context->requirement->arguments);
     if (arguments_count == 0) {
-        jcunit_fatal_error("No arguments are given for 'expectOutput' directive!");
+        jcunit_fatal_error_at(context->requirement->position, "No arguments are given for 'expectOutput' directive!");
     }
     struct ast_requirement_argument * argument = list_get_owner(
         context->requirement->arguments.next,
@@ -389,14 +392,15 @@ void expect_output_requirement_compiler(struct test_requirement_compiler_context
         list_entry
     );
     if (argument->name != NULL && strcmp("stream", argument->name->value) != 0) {
-        jcunit_fatal_error("Unexpected named argument '%s' for the 'expectOutput' requirement!", argument->name->value);
+        jcunit_fatal_error_at(context->requirement->position, "Unexpected named argument '%s' for the 'expectOutput' requirement!", argument->name->value);
     }
     if (argument->value->len == 0) {
-        jcunit_fatal_error("The stream name cannot be empty for the 'expectOutput' requirement!");
+        jcunit_fatal_error_at(context->requirement->position, "The stream name cannot be empty for the 'expectOutput' requirement!");
     }
     int stream_code = resolve_stream_code_by_name(argument->value);
     if (stream_code == TEST_PROGRAM_RUNNER_EXPECT_OUTPUT_STREAM_UNKNOWN) {
-        jcunit_fatal_error(
+        jcunit_fatal_error_at(
+            context->requirement->position,
             "The unknown stream name \"%s\" for 'expectOutput' requirement!",
             argument->value->value
         );
@@ -429,10 +433,10 @@ void expect_exit_code_requirement_compiler(struct test_requirement_compiler_cont
         duplicate_requirement_error(context);
     }
     if (context->requirement->content != NULL) {
-        jcunit_fatal_error("The 'expectExitCode' requirement must not contain any content!");
+        jcunit_fatal_error_at(context->requirement->position, "The 'expectExitCode' requirement must not contain any content!");
     }
     if (slist_count(&context->requirement->arguments) != 1) {
-        jcunit_fatal_error("The 'expectExitCode' requirement must have exactly one argument!");
+        jcunit_fatal_error_at(context->requirement->position, "The 'expectExitCode' requirement must have exactly one argument!");
     }
     argument = list_get_owner(
         context->requirement->arguments.next,
@@ -440,10 +444,11 @@ void expect_exit_code_requirement_compiler(struct test_requirement_compiler_cont
         list_entry
     );
     if (argument->name != NULL && strcmp("code", argument->name->value) != 0) {
-        jcunit_fatal_error("Unknown named argument '%s' for the 'expectExitCode' requirement!", argument->name->value);
+        jcunit_fatal_error_at(context->requirement->position, "Unknown named argument '%s' for the 'expectExitCode' requirement!", argument->name->value);
     }
     if (!parse_number(argument->value->value, MAX_EXIT_CODE, &context->test->expected_exit_code)) {
-        jcunit_fatal_error(
+        jcunit_fatal_error_at(
+            context->requirement->position,
             "The exit code must be a number from 0 to %d for the 'expectExitCode' requirement!",
             MAX_EXIT_CODE
         );
@@ -461,7 +466,8 @@ void should_be_skipped_requirement_compiler(struct test_requirement_compiler_con
 
 void unknown_test_requirement_compiler(struct test_requirement_compiler_context * context)
 {
-    jcunit_fatal_error(
+    jcunit_fatal_error_at(
+        context->requirement->position,
         "An unknown '%s' requirement for the test '%s'!",
         context->requirement->name->value,
         context->test->base.name->value
@@ -470,7 +476,8 @@ void unknown_test_requirement_compiler(struct test_requirement_compiler_context 
 
 void duplicate_requirement_error(struct test_requirement_compiler_context * context)
 {
-    jcunit_fatal_error(
+    jcunit_fatal_error_at(
+        context->requirement->position,
         "The duplicate '%s' requirement for the test '%s'!",
         context->requirement->name->value,
         context->test->base.name->value
@@ -503,17 +510,18 @@ void test_arguments_compiler(struct abstract_test * test, struct ast_test * ast_
         }
         if (strcmp("name", argument->name->value) == 0) {
             if (name != NULL) {
-                jcunit_fatal_error("Cannot be both definition of 'name' named and unnamed for the 'test' directive!");
+                jcunit_fatal_error_at(ast_test->position, "Cannot be both definition of 'name' named and unnamed for the 'test' directive!");
             }
             name = argument->value;
             continue;
         }
         if (strcmp("timeout", argument->name->value) == 0) {
             if (test->flags & TEST_FLAG_HAS_TIMEOUT) {
-                jcunit_fatal_error("Cannot be redefinition of 'timeout' for the 'test' directive!");
+                jcunit_fatal_error_at(ast_test->position, "Cannot be redefinition of 'timeout' for the 'test' directive!");
             }
             if (!parse_number(argument->value->value, MAX_TEST_TIMEOUT, &test->timeout)) {
-                jcunit_fatal_error(
+                jcunit_fatal_error_at(
+                    ast_test->position,
                     "The 'timeout' must be a number of seconds from 0 to %d for the 'test' directive!",
                     MAX_TEST_TIMEOUT
                 );
@@ -521,13 +529,13 @@ void test_arguments_compiler(struct abstract_test * test, struct ast_test * ast_
             test->flags |= TEST_FLAG_HAS_TIMEOUT;
             continue;
         }
-        jcunit_fatal_error("Unknown named argument '%s' for the 'test' directive!", argument->name->value);
+        jcunit_fatal_error_at(ast_test->position, "Unknown named argument '%s' for the 'test' directive!", argument->name->value);
     });
     if (name == NULL) {
-        jcunit_fatal_error("Missing the 'name' named argument (can be unnamed) for the 'test' directive!");
+        jcunit_fatal_error_at(ast_test->position, "Missing the 'name' named argument (can be unnamed) for the 'test' directive!");
     }
     if (name->len == 0) {
-        jcunit_fatal_error("The 'name' cannot be empty for the 'test' directive!");
+        jcunit_fatal_error_at(ast_test->position, "The 'name' cannot be empty for the 'test' directive!");
     }
     string_protect(name);
     test->name = name;

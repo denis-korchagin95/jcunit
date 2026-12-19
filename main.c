@@ -28,7 +28,6 @@ int main(int argc, char * argv[])
     struct application_context application_context;
     memset(&application_context, 0, sizeof(struct application_context));
     init_application_context(&application_context);
-    init_tokenizer();
 
     int exit_code = 0;
 

@@ -24,7 +24,6 @@ int main(int argc, char * argv[])
 
     fetch_sources(argc, argv, &sources);
 
-    init_tokenizer();
     (void)compile_test_suite(list_get_owner(sources.next, struct source, list_entry));
 
     return 0;

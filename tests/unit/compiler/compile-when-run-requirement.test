@@ -8,7 +8,7 @@ some content of the 'whenRun' requirement
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The 'whenRun' requirement must not contain any content!
+{{any}}:3: The 'whenRun' requirement must not contain any content!
 
 @endtest
 
@@ -21,7 +21,7 @@ The 'whenRun' requirement must not contain any content!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Cannot be both definition of 'program' named and unnamed for the 'whenRun' requirement!
+{{any}}:3: Cannot be both definition of 'program' named and unnamed for the 'whenRun' requirement!
 
 @endtest
 
@@ -34,7 +34,7 @@ Cannot be both definition of 'program' named and unnamed for the 'whenRun' requi
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Unknown named argument 'some_unknown_argument_program' for the 'whenRun' requirement!
+{{any}}:3: Unknown named argument 'some_unknown_argument_program' for the 'whenRun' requirement!
 
 @endtest
 
@@ -47,7 +47,7 @@ Unknown named argument 'some_unknown_argument_program' for the 'whenRun' require
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The program cannot be empty for the 'whenRun' requirement!
+{{any}}:3: The program cannot be empty for the 'whenRun' requirement!
 
 @endtest
 
@@ -60,7 +60,7 @@ The program cannot be empty for the 'whenRun' requirement!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The args cannot be empty for the 'whenRun' requirement!
+{{any}}:3: The args cannot be empty for the 'whenRun' requirement!
 
 @endtest
 
@@ -73,7 +73,7 @@ The args cannot be empty for the 'whenRun' requirement!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Missing the 'program' named argument (can be unnamed) for the 'whenRun' requirement!
+{{any}}:3: Missing the 'program' named argument (can be unnamed) for the 'whenRun' requirement!
 
 @endtest
 
@@ -88,7 +88,7 @@ Missing the 'program' named argument (can be unnamed) for the 'whenRun' requirem
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The '{{file}}' placeholder in args requires a file-based given ("file" or "reference"), not "none" or "stdin"!
+{{any}}:4: The '{{file}}' placeholder in args requires a file-based given ("file" or "reference"), not "none" or "stdin"!
 
 @endtest
 
@@ -103,7 +103,7 @@ The '{{file}}' placeholder in args requires a file-based given ("file" or "refer
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The '{{file}}' placeholder in args requires a file-based given ("file" or "reference"), not "none" or "stdin"!
+{{any}}:4: The '{{file}}' placeholder in args requires a file-based given ("file" or "reference"), not "none" or "stdin"!
 
 @endtest
 
@@ -117,6 +117,6 @@ The '{{file}}' placeholder in args requires a file-based given ("file" or "refer
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The duplicate 'whenRun' requirement for the test 'Some Test Name'!
+{{any}}:4: The duplicate 'whenRun' requirement for the test 'Some Test Name'!
 
 @endtest

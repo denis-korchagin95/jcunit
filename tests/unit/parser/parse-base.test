@@ -5,7 +5,7 @@
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-Expected test directive, but given 'bad_start_directive'!
+{{any}}:2: Expected test directive, but given 'bad_start_directive'!
 
 @endtest
 
@@ -16,7 +16,7 @@ Expected test directive, but given 'bad_start_directive'!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-Expected a directive!
+{{any}}:2: Expected a directive!
 
 @endtest
 
@@ -27,7 +27,7 @@ Expected a directive!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-Expected newline character after directive!
+{{any}}:2: Expected newline character after directive!
 
 @endtest
 
@@ -38,7 +38,7 @@ Expected newline character after directive!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-Expected ')' at end of directive argument!
+{{any}}:2: Expected ')' at end of directive argument!
 
 @endtest
 
@@ -49,7 +49,7 @@ Expected ')' at end of directive argument!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-An unnamed argument of a directive should be a string!
+{{any}}:2: An unnamed argument of a directive should be a string!
 
 @endtest
 
@@ -60,7 +60,7 @@ An unnamed argument of a directive should be a string!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-A directive cannot have two unnamed arguments!
+{{any}}:2: A directive cannot have two unnamed arguments!
 
 @endtest
 
@@ -71,7 +71,7 @@ A directive cannot have two unnamed arguments!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-Expected '=' after name of argument!
+{{any}}:2: Expected '=' after name of argument!
 
 @endtest
 
@@ -82,7 +82,7 @@ Expected '=' after name of argument!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-A directive cannot have two unnamed arguments!
+{{any}}:2: A directive cannot have two unnamed arguments!
 
 @endtest
 
@@ -93,7 +93,7 @@ A directive cannot have two unnamed arguments!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-Expected value of the named argument as a string!
+{{any}}:2: Expected value of the named argument as a string!
 
 @endtest
 
@@ -105,7 +105,7 @@ Expected value of the named argument as a string!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-There is no any requirement provided for test!
+{{any}}:2: There is no any requirement provided for test!
 
 @endtest
 
@@ -117,7 +117,7 @@ There is no any requirement provided for test!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-An unterminated test!
+{{any}}:2: An unterminated test!
 
 @endtest
 
@@ -130,7 +130,7 @@ An unterminated test!
 
 @whenRun("./bin/testers/parser-tester")
 @expectOutput("stderr")
-Unexpected arguments for the 'endtest' directive!
+{{any}}:4: Unexpected arguments for the 'endtest' directive!
 
 @endtest
 

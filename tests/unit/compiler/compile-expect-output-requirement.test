@@ -8,7 +8,7 @@
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Unexpected named argument 'some_unknown_argument' for the 'expectOutput' requirement!
+{{any}}:4: Unexpected named argument 'some_unknown_argument' for the 'expectOutput' requirement!
 
 @endtest
 
@@ -22,7 +22,7 @@ Unexpected named argument 'some_unknown_argument' for the 'expectOutput' require
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The stream name cannot be empty for the 'expectOutput' requirement!
+{{any}}:4: The stream name cannot be empty for the 'expectOutput' requirement!
 
 @endtest
 
@@ -36,7 +36,7 @@ The stream name cannot be empty for the 'expectOutput' requirement!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The unknown stream name "unknown_stream_name" for 'expectOutput' requirement!
+{{any}}:4: The unknown stream name "unknown_stream_name" for 'expectOutput' requirement!
 
 @endtest
 
@@ -50,7 +50,7 @@ The unknown stream name "unknown_stream_name" for 'expectOutput' requirement!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-No arguments are given for 'expectOutput' directive!
+{{any}}:4: No arguments are given for 'expectOutput' directive!
 
 @endtest
 
@@ -67,7 +67,7 @@ second
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
+{{any}}:6: The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
 
 @endtest
 
@@ -84,7 +84,7 @@ second
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
+{{any}}:6: The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
 
 @endtest
 
@@ -99,6 +99,6 @@ The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
+{{any}}:5: The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
 
 @endtest
