@@ -119,6 +119,14 @@ void print_program_runner_error(struct program_runner_test_result * test_result,
         case ERROR_CODE_OUTPUT_TOO_LONG:
             fprintf(output, "The program output is too long!\n");
             break;
+        case ERROR_CODE_CANNOT_RUN:
+            fprintf(
+                output,
+                "The file \"%s\" cannot be run: \"%s\"!\n",
+                test_result->executable->value,
+                strerror(test_result->system_error)
+            );
+            break;
     }
 }
 

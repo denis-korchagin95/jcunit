@@ -43,6 +43,7 @@ struct program_runner_test_result {
     struct string * expected_stderr;
     struct string * actual_stderr;
     unsigned int error_code;
+    int system_error;
     int exit_code;
     int signal_number;
 };

@@ -42,7 +42,7 @@ bool fs_is_file_exists(const char * pathname)
 
 bool fs_is_file_executable(const char * pathname)
 {
-    return stat(pathname, &st_buf) == 0 && (st_buf.st_mode & S_IXUSR) != 0;
+    return stat(pathname, &st_buf) == 0 && S_ISREG(st_buf.st_mode) && (st_buf.st_mode & S_IXUSR) != 0;
 }
 
 bool fs_check_extension(const char * path, const char * extension)

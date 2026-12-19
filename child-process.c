@@ -45,7 +45,8 @@ int child_process_run(
     int * signal_number
 ) {
     pid_t pid;
-    int status;
+    int status, exec_error;
+    int exec_error_pipe[2];
     void (*sigpipe_handler)(int);
 
     if (stdin_input != NULL) {
@@ -64,6 +65,10 @@ int child_process_run(
     }
     if (pipe(pipes[PIPE_STDERR]) < 0) {
         jcunit_fatal_error("Cannot create stderr pipe: \"%s\"!", strerror(errno));
+    }
+    /* a successful execv closes this pipe, so the parent reads something from it only on an error */
+    if (pipe(exec_error_pipe) < 0 || fcntl(exec_error_pipe[PIPE_OUTPUT_FD], F_SETFD, FD_CLOEXEC) < 0) {
+        jcunit_fatal_error("Cannot create pipe for execv errors: \"%s\"!", strerror(errno));
     }
 
     /* the program may exit without reading its stdin */
@@ -90,14 +95,21 @@ int child_process_run(
         close(pipes[PIPE_STDERR][PIPE_OUTPUT_FD]);
         close(pipes[PIPE_STDERR][PIPE_INPUT_FD]);
 
+        close(exec_error_pipe[PIPE_INPUT_FD]);
+
         execv(path, argv);
 
-        exit(127);
+        exec_error = errno;
+        (void) !write(exec_error_pipe[PIPE_OUTPUT_FD], &exec_error, sizeof(exec_error));
+
+        /* exit would print the buffered output of jcunit */
+        _exit(127);
     }
 
     close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
     close(pipes[PIPE_STDOUT][PIPE_OUTPUT_FD]);
     close(pipes[PIPE_STDERR][PIPE_OUTPUT_FD]);
+    close(exec_error_pipe[PIPE_OUTPUT_FD]);
 
     /* use all pipes at once before waitpid to avoid deadlock */
     exchange_data(stdin_input, stdout_output, stderr_output);
@@ -105,6 +117,12 @@ int child_process_run(
     signal(SIGPIPE, sigpipe_handler);
 
     waitpid(pid, &status, 0);
+
+    if (read(exec_error_pipe[PIPE_INPUT_FD], &exec_error, sizeof(exec_error)) == (ssize_t)sizeof(exec_error)) {
+        stdout_output->error_code = ERROR_CODE_CANNOT_RUN;
+        stdout_output->system_error = exec_error;
+    }
+    close(exec_error_pipe[PIPE_INPUT_FD]);
 
     *signal_number = WIFSIGNALED(status) ? WTERMSIG(status) : 0;
 

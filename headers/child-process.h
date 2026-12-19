@@ -6,6 +6,7 @@
 #define ERROR_CODE_NOT_EXECUTABLE   (2)
 #define ERROR_CODE_READ_CHILD_DATA  (3)
 #define ERROR_CODE_OUTPUT_TOO_LONG  (4)
+#define ERROR_CODE_CANNOT_RUN       (5)
 
 struct process_input
 {
@@ -19,6 +20,7 @@ struct process_output
     unsigned int size;
     unsigned int len;
     unsigned int error_code;
+    int system_error;   /* it is set only with ERROR_CODE_CANNOT_RUN */
 };
 
 int child_process_run(

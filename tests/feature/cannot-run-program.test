@@ -1,0 +1,54 @@
+@test("It should show an error when a program cannot be run")
+@given("file", filename="some-test.test")
+
+@@test("A passed test")
+@@whenRun("/usr/bin/true")
+@@expectOutput("stdout")
+@@endtest
+
+@@test("A directory")
+@@whenRun("./tests")
+@@expectOutput("stdout")
+@@endtest
+
+@@test("A directory with exit code")
+@@whenRun("./tests")
+@@expectExitCode("127")
+@@endtest
+
+@@test("A script without shebang")
+@@whenRun("./tests/fixtures/no-shebang.sh")
+@@expectOutput("stdout")
+@@endtest
+
+@@test("A script without shebang with exit code")
+@@whenRun("./tests/fixtures/no-shebang.sh")
+@@expectExitCode("127")
+@@endtest
+
+@whenRun("./bin/jcunit")
+@expectExitCode("2")
+@expectOutput("stdout")
+.EEEE                                              (100%)
+
+There are 4 errors:
+
+1) some-test.test : A directory
+The file "./tests" is not executable!
+2) some-test.test : A directory with exit code
+The file "./tests" is not executable!
+3) some-test.test : A script without shebang
+The file "./tests/fixtures/no-shebang.sh" cannot be run: "Exec format error"!
+4) some-test.test : A script without shebang with exit code
+The file "./tests/fixtures/no-shebang.sh" cannot be run: "Exec format error"!
+
+Time: {{any}}
+FAILED!
+Passed: 1, Skipped: 0, Errors: 4, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should allow a program to exit with the code 127")
+@whenRun("./testers/terminate.sh", args="127")
+@expectExitCode("127")
+@endtest

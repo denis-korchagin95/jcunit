@@ -151,11 +151,13 @@ void try_to_run_program(
     stdout_output->buffer = stdout_output_buffer;
     stdout_output->size = MAX_PROCESS_OUTPUT_BUFFER_LEN;
     stdout_output->error_code = ERROR_CODE_NONE;
+    stdout_output->system_error = 0;
     stdout_output->len = 0;
 
     stderr_output->buffer = stderr_output_buffer;
     stderr_output->size = MAX_PROCESS_OUTPUT_BUFFER_LEN;
     stderr_output->error_code = ERROR_CODE_NONE;
+    stderr_output->system_error = 0;
     stderr_output->len = 0;
 
     *exit_code = 0;
@@ -372,6 +374,7 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
     test_result->exit_code = child_exit_code;
     test_result->signal_number = child_signal_number;
     test_result->error_code = stdout_output.error_code;
+    test_result->system_error = stdout_output.system_error;
     if (test_result->error_code == ERROR_CODE_NONE && this_test->expected_stderr != NULL) {
         test_result->error_code = stderr_output.error_code;
     }
