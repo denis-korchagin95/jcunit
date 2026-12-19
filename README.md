@@ -77,7 +77,7 @@ A test file contains one or more tests. Each test has:
 
 - `@test("name")` — test declaration
 - `@given("file")` — input file content (follows on next lines)
-- `@given("none")` — no input file; the program is invoked without a file argument
+- `@given("none")` — no input file; the program is invoked without a file argument (the same as a test without `@given`)
 - `@given("reference", path="path/to/file.txt")` — use an existing file; the path is passed as-is as the first argument
 - `@given("stdin")` — pipe content (follows on next lines) to the program's stdin; no file argument is passed
 - `@whenRun("./program")` — program to execute (with the given file as first argument if `@given("file")` or `@given("reference")`)
@@ -85,9 +85,9 @@ A test file contains one or more tests. Each test has:
 - `@expectExitCode("2")` — expected exit code (from 0 to 255)
 - `@endtest` — end of test
 
-Use `@given("none")` for testing programs that don't need input files (e.g. `--help` output).
+Omit `@given` or use `@given("none")` for testing programs that don't need input files (e.g. `--help` output).
 Use `@given("reference", path="...")` to test with an existing file without inlining its content.
-Use `@given("stdin")` for programs that read from standard input.
+Use `@given("stdin")` for programs that read from standard input. Without it, the standard input is empty.
 
 A test fails when its program:
 

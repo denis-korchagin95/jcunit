@@ -52,6 +52,12 @@ int child_process_run(
         if (pipe(pipes[PIPE_STDIN]) < 0) {
             jcunit_fatal_error("Cannot create stdin pipe: \"%s\"!", strerror(errno));
         }
+    } else {
+        /* otherwise the program would read the stdin of jcunit and could wait for the user */
+        pipes[PIPE_STDIN][PIPE_INPUT_FD] = open("/dev/null", O_RDONLY);
+        if (pipes[PIPE_STDIN][PIPE_INPUT_FD] < 0) {
+            jcunit_fatal_error("Cannot open /dev/null: \"%s\"!", strerror(errno));
+        }
     }
     if (pipe(pipes[PIPE_STDOUT]) < 0) {
         jcunit_fatal_error("Cannot create stdout pipe: \"%s\"!", strerror(errno));
@@ -71,9 +77,9 @@ int child_process_run(
 
     if (pid == 0) {
         signal(SIGPIPE, sigpipe_handler);
+        dup2(pipes[PIPE_STDIN][PIPE_INPUT_FD], STDIN_FILENO);
+        close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
         if (stdin_input != NULL) {
-            dup2(pipes[PIPE_STDIN][PIPE_INPUT_FD], STDIN_FILENO);
-            close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
             close(pipes[PIPE_STDIN][PIPE_OUTPUT_FD]);
         }
         dup2(pipes[PIPE_STDOUT][PIPE_OUTPUT_FD], STDOUT_FILENO);
@@ -89,9 +95,7 @@ int child_process_run(
         exit(127);
     }
 
-    if (stdin_input != NULL) {
-        close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
-    }
+    close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
     close(pipes[PIPE_STDOUT][PIPE_OUTPUT_FD]);
     close(pipes[PIPE_STDERR][PIPE_OUTPUT_FD]);
 

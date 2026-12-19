@@ -1,0 +1,17 @@
+@test("Without given")
+@whenRun("./testers/cat-stdin.sh")
+@expectOutput("stdout")
+@endtest
+
+@test("Given none")
+@given("none")
+@whenRun("./testers/cat-stdin.sh")
+@expectOutput("stdout")
+@endtest
+
+@test("Given file")
+@given("file")
+some content
+@whenRun("./testers/cat-stdin.sh")
+@expectOutput("stdout")
+@endtest
