@@ -15,10 +15,11 @@
 #include "headers/cache.h"
 
 
-#define SOURCES_CACHE_POS 1024
+#define SOURCES_CACHE_INITIAL_CAPACITY (1024)
 #define TEST_RESULT_PER_LINE (50)
 
-static const char * sources_cache[SOURCES_CACHE_POS];
+static const char ** sources_cache = NULL;
+static unsigned int sources_cache_capacity = 0;
 static unsigned int sources_cache_pos = 0;
 static const char * default_tests_path = "./tests";
 int no_summary = 0;
@@ -31,6 +32,7 @@ typedef void test_mode_func(
 
 static bool fetch_directory_sources(const char * source_path, void * data, unsigned int * flags);
 static void fetch_one_source(const char * source_path, struct slist *** end_sources, unsigned int * flags);
+static void sources_cache_add(const char * source_path);
 static void run_suites_in_detail_mode(
     struct test_iterator * test_iterator,
     struct tests_results ** tests_results,
@@ -104,10 +106,26 @@ void fetch_one_source(const char * source_path, struct slist *** end_sources, un
     if (i == sources_cache_pos) {
         if (flags != NULL)
             *flags |= FS_FLAG_USE_PATH;
-        sources_cache[sources_cache_pos++] = source_path;
+        sources_cache_add(source_path);
         struct source * source = make_source(source_path, true);
         slist_append(*end_sources, &source->list_entry);
     }
+}
+
+void sources_cache_add(const char * source_path)
+{
+    if (sources_cache_pos >= sources_cache_capacity) {
+        unsigned int new_capacity = sources_cache_capacity == 0
+            ? SOURCES_CACHE_INITIAL_CAPACITY
+            : sources_cache_capacity * 2;
+        const char ** new_cache = memory_blob_pool_alloc(&memory_pool, new_capacity * sizeof(const char *));
+        if (sources_cache_pos > 0) {
+            memcpy(new_cache, sources_cache, sources_cache_pos * sizeof(const char *));
+        }
+        sources_cache = new_cache;
+        sources_cache_capacity = new_capacity;
+    }
+    sources_cache[sources_cache_pos++] = source_path;
 }
 
 void read_suites(
