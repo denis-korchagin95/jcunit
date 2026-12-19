@@ -54,7 +54,7 @@ No arguments are given for 'expectOutput' directive!
 
 @endtest
 
-@test("It should show a warning on duplicate 'expectOutput' for stdout")
+@test("It should show an error on duplicate 'expectOutput' for stdout")
 @given("file")
 
 @@test("Some Test Name")
@@ -67,11 +67,11 @@ second
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Warning: duplicate 'expectOutput' for stream 'stdout', ignoring
+The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
 
 @endtest
 
-@test("It should show a warning on duplicate 'expectOutput' for stderr")
+@test("It should show an error on duplicate 'expectOutput' for stderr")
 @given("file")
 
 @@test("Some Test Name")
@@ -84,6 +84,21 @@ second
 
 @whenRun("./bin/testers/compiler-tester")
 @expectOutput("stderr")
-Warning: duplicate 'expectOutput' for stream 'stderr', ignoring
+The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
+
+@endtest
+
+@test("It should show an error on duplicate 'expectOutput' without content")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectOutput("stdout")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
 
 @endtest

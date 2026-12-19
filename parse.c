@@ -76,8 +76,6 @@ void parse_requirement_list(struct tokenizer_context * context, struct ast_test 
     }
     unget_one_token(context, token);
 
-    unsigned int loop_control = 0;
-
     struct ast_requirement * requirement = NULL;
 
     struct slist ** requirements_end = slist_get_end(&(*ast_test)->requirements);
@@ -87,10 +85,6 @@ void parse_requirement_list(struct tokenizer_context * context, struct ast_test 
         if (is_token_directive_equals(token, "endtest")) {
             break;
         }
-        if (loop_control >= MAX_REQUIREMENT_COUNT) {
-            jcunit_fatal_error("Exceed max requirement for test!");
-        }
-        ++loop_control;
 
         requirement = make_ast_requirement();
         parse_requirement(context, requirement);

@@ -76,3 +76,18 @@ An unknown 'some_unknown_requirement' requirement for the test 'Some Test Name'!
 Missing the 'name' named argument (can be unnamed) for the 'test' directive!
 
 @endtest
+
+@test("It should show an error on duplicate 'shouldBeSkipped' requirement")
+@given("file")
+
+@@test("Some Test Name")
+@@shouldBeSkipped
+@@shouldBeSkipped
+@@whenRun("./bin/some-tester")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The duplicate 'shouldBeSkipped' requirement for the test 'Some Test Name'!
+
+@endtest

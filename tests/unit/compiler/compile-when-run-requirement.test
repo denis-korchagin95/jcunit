@@ -106,3 +106,17 @@ The '{{file}}' placeholder in args requires a file-based given ("file" or "refer
 The '{{file}}' placeholder in args requires a file-based given ("file" or "reference"), not "none" or "stdin"!
 
 @endtest
+
+@test("It should show an error on duplicate 'whenRun' requirement")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@whenRun("./bin/other-tester")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The duplicate 'whenRun' requirement for the test 'Some Test Name'!
+
+@endtest

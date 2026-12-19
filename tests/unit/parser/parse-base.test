@@ -109,23 +109,6 @@ There is no any requirement provided for test!
 
 @endtest
 
-@test("The requirement count are limited up to 4 items!")
-@given(type="file")
-
-@@test(name="Some Test Name")
-@@shouldBeSkipped
-@@given("file")
-@@whenRun("./bin/some-program")
-@@expectOutput("stdout")
-@@someExtraRequirement
-@@endtest
-
-@whenRun("./bin/testers/parser-tester")
-@expectOutput("stderr")
-Exceed max requirement for test!
-
-@endtest
-
 @test("It should handle unterminated tests correctly on reading the requirement's content")
 @given(type="file")
 

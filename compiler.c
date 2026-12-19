@@ -24,6 +24,8 @@ struct test_requirement_compiler_context
 {
     struct ast_requirement * requirement;
     struct program_runner_test * test;
+    bool has_expected_stdout;
+    bool has_expected_stderr;
 };
 
 typedef struct abstract_test * test_compiler_func(struct ast_test * ast_test);
@@ -52,6 +54,7 @@ static void when_run_requirement_compiler(struct test_requirement_compiler_conte
 static void expect_output_requirement_compiler(struct test_requirement_compiler_context * context);
 static void should_be_skipped_requirement_compiler(struct test_requirement_compiler_context * context);
 static void unknown_test_requirement_compiler(struct test_requirement_compiler_context * context);
+static void duplicate_requirement_error(struct test_requirement_compiler_context * context);
 
 
 struct test_suite * compile_test_suite(struct source * source)
@@ -157,6 +160,9 @@ struct abstract_test * program_runner_test_compiler(struct ast_test * ast_test)
     struct test_requirement_compiler_context context;
     struct program_runner_test * test = make_program_runner_test();
 
+    context.has_expected_stdout = false;
+    context.has_expected_stderr = false;
+
     test_arguments_compiler((struct abstract_test *) test, ast_test);
     slist_foreach(iterator, &ast_test->requirements, {
         struct ast_requirement * requirement = list_get_owner(iterator, struct ast_requirement, list_entry);
@@ -205,6 +211,9 @@ test_requirement_compiler_func * resolve_test_requirement_compiler(struct ast_re
 
 void given_test_requirement_compiler(struct test_requirement_compiler_context * context)
 {
+    if (context->test->base.flags & TEST_FLAG_HAS_GIVEN) {
+        duplicate_requirement_error(context);
+    }
     struct string * given_type = NULL, * given_filename = NULL, * given_path = NULL;
     slist_foreach(iterator, &context->requirement->arguments, {
         struct ast_requirement_argument * argument = list_get_owner(
@@ -312,6 +321,9 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
 
 void when_run_requirement_compiler(struct test_requirement_compiler_context * context)
 {
+    if (context->test->base.flags & TEST_FLAG_HAS_WHEN) {
+        duplicate_requirement_error(context);
+    }
     if (context->requirement->content != NULL) {
         jcunit_fatal_error("The 'whenRun' requirement must not contain any content!");
     }
@@ -380,16 +392,16 @@ void expect_output_requirement_compiler(struct test_requirement_compiler_context
         );
     }
     if (stream_code == TEST_PROGRAM_RUNNER_EXPECT_OUTPUT_STREAM_STDOUT) {
-        if (context->test->expected_stdout != NULL) {
-            jcunit_warning("duplicate 'expectOutput' for stream 'stdout', ignoring");
-            return;
+        if (context->has_expected_stdout) {
+            duplicate_requirement_error(context);
         }
+        context->has_expected_stdout = true;
         context->test->expected_stdout = context->requirement->content;
     } else {
-        if (context->test->expected_stderr != NULL) {
-            jcunit_warning("duplicate 'expectOutput' for stream 'stderr', ignoring");
-            return;
+        if (context->has_expected_stderr) {
+            duplicate_requirement_error(context);
         }
+        context->has_expected_stderr = true;
         context->test->expected_stderr = context->requirement->content;
     }
     context->test->base.flags |= TEST_FLAG_HAS_THEN;
@@ -398,6 +410,9 @@ void expect_output_requirement_compiler(struct test_requirement_compiler_context
 
 void should_be_skipped_requirement_compiler(struct test_requirement_compiler_context * context)
 {
+    if (context->test->base.flags & TEST_FLAG_SKIPPED) {
+        duplicate_requirement_error(context);
+    }
     context->test->base.flags |= TEST_FLAG_SKIPPED;
 }
 
@@ -405,6 +420,15 @@ void unknown_test_requirement_compiler(struct test_requirement_compiler_context 
 {
     jcunit_fatal_error(
         "An unknown '%s' requirement for the test '%s'!",
+        context->requirement->name->value,
+        context->test->base.name->value
+    );
+}
+
+void duplicate_requirement_error(struct test_requirement_compiler_context * context)
+{
+    jcunit_fatal_error(
+        "The duplicate '%s' requirement for the test '%s'!",
         context->requirement->name->value,
         context->test->base.name->value
     );

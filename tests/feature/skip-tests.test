@@ -59,3 +59,26 @@ OK, but some tests were skipped or incomplete!
 Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 
 @endtest
+
+@test("It should allow to skip a test which checks both stdout and stderr")
+@given("file")
+
+@@test("A skipped dual output test")
+@@shouldBeSkipped
+@@given("none")
+@@whenRun("./testers/dual-output.sh")
+@@expectOutput("stdout")
+stdout line
+@@expectOutput("stderr")
+stderr line
+@@endtest
+
+@whenRun("./bin/jcunit", args="--no-cache")
+@expectOutput("stdout")
+S                                                  (100%)
+
+Time: {{any}}
+OK, but some tests were skipped or incomplete!
+Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
+
+@endtest

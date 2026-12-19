@@ -109,3 +109,18 @@ Cannot be any path separators in 'filename' argument of the 'given' requirement!
 Missing the 'type' named argument (can be unnamed) for the 'given' requirement!
 
 @endtest
+
+@test("It should show an error on duplicate 'given' requirement")
+@given("file")
+
+@@test("Some Test Name")
+@@given("none")
+@@given("file")
+@@whenRun("./bin/some-tester")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The duplicate 'given' requirement for the test 'Some Test Name'!
+
+@endtest
