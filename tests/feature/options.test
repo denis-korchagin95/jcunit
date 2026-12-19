@@ -1,0 +1,64 @@
+@test("It should show an error on extra characters after '--version'")
+@whenRun("./bin/jcunit", args="--version=false tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stdout")
+@expectOutput("stderr")
+The unknown option: --version=false!
+
+@endtest
+
+@test("It should show an error on extra characters after '--help'")
+@whenRun("./bin/jcunit", args="--help=false tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stdout")
+@expectOutput("stderr")
+The unknown option: --help=false!
+
+@endtest
+
+@test("It should show an error on extra characters after '--colors'")
+@whenRun("./bin/jcunit", args="--colors=false tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stdout")
+@expectOutput("stderr")
+The unknown option: --colors=false!
+
+@endtest
+
+@test("It should show an error on extra characters after '--no-cache'")
+@whenRun("./bin/jcunit", args="--no-cache=false tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stdout")
+@expectOutput("stderr")
+The unknown option: --no-cache=false!
+
+@endtest
+
+@test("It should show an error on extra characters after '--clear-cache'")
+@whenRun("./bin/jcunit", args="--clear-cache=false tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stdout")
+@expectOutput("stderr")
+The unknown option: --clear-cache=false!
+
+@endtest
+
+@test("It should show an error on extra characters after '--no-summary'")
+@whenRun("./bin/jcunit", args="--no-summary=false tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stdout")
+@expectOutput("stderr")
+The unknown option: --no-summary=false!
+
+@endtest
+
+@test("It should accept all options without extra characters")
+@whenRun("./bin/jcunit", args="--run-mode=detail --colors --no-cache --clear-cache --no-summary tests/fixtures/empty-stdin-inner.test")
+@expectOutput("stdout")
+Test Suite: empty-stdin-inner.test
+          PASS Without given
+          PASS Given none
+          PASS Given file
+
+
+@endtest

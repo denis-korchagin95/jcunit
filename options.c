@@ -16,7 +16,7 @@ void parse_options(int argc, char * argv[], struct application_context * applica
     }
     for(i = 1; i < argc; ++i) {
         arg = argv[i];
-        if (strncmp("--version", arg, sizeof("--version") - 1) == 0) {
+        if (strcmp("--version", arg) == 0) {
             application_context->options |= OPTION_SHOW_VERSION;
             continue;
         }
@@ -32,23 +32,23 @@ void parse_options(int argc, char * argv[], struct application_context * applica
             }
             jcunit_fatal_error("The unknown run mode '%s'!", run_mode);
         }
-        if (strncmp("--help", arg, sizeof("--help") - 1) == 0) {
+        if (strcmp("--help", arg) == 0) {
             application_context->options |= OPTION_SHOW_HELP;
             continue;
         }
-        if (strncmp("--colors", arg, sizeof("--colors") - 1) == 0) {
+        if (strcmp("--colors", arg) == 0) {
             application_context->options |= OPTION_USE_COLORS;
             continue;
         }
-        if (strncmp("--no-cache", arg, sizeof("--no-cache") - 1) == 0) {
+        if (strcmp("--no-cache", arg) == 0) {
             application_context->options |= OPTION_NO_CACHE;
             continue;
         }
-        if (strncmp("--clear-cache", arg, sizeof("--clear-cache") - 1) == 0) {
+        if (strcmp("--clear-cache", arg) == 0) {
             application_context->options |= OPTION_CLEAR_CACHE;
             continue;
         }
-        if (strncmp("--no-summary", arg, sizeof("--no-summary") - 1) == 0) {
+        if (strcmp("--no-summary", arg) == 0) {
             application_context->options |= OPTION_NO_SUMMARY;
             continue;
         }
