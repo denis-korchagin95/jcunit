@@ -1,6 +1,6 @@
 @test("It should keep the existing file with the same name as the given one")
 @given("none")
-@whenRun("./testers/keep-user-file")
+@whenRun("./testers/keep-user-file.sh")
 @expectOutput("stdout")
 Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 user content

@@ -1,7 +1,7 @@
 @test("It should accept a filename of a few characters")
 @given("file", filename="jcu.t")
 some content
-@whenRun("./testers/print-args")
+@whenRun("./testers/print-args.sh")
 @expectOutput("stdout")
 {{any}}/jcu.t
 

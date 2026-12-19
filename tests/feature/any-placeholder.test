@@ -4,7 +4,7 @@
 @@test("A test with dynamic output")
 @@given("file")
 hello
-@@whenRun("./testers/echo-args")
+@@whenRun("./testers/echo-args.sh")
 @@expectOutput("stdout")
 file: {{any}} done
 @@endtest
@@ -25,7 +25,7 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@test("A test with multiple placeholders")
 @@given("file")
 hello
-@@whenRun("./testers/echo-args")
+@@whenRun("./testers/echo-args.sh")
 @@expectOutput("stdout")
 {{any}}: {{any}} done
 @@endtest
@@ -46,7 +46,7 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@test("A test with wrong literal")
 @@given("file")
 hello
-@@whenRun("./testers/echo-args")
+@@whenRun("./testers/echo-args.sh")
 @@expectOutput("stdout")
 WRONG: {{any}} WRONG
 @@endtest

@@ -1,6 +1,6 @@
 @test("It should run any count of test files and ignore the repeated ones")
 @given("none")
-@whenRun("./testers/run-many-files", args="5000")
+@whenRun("./testers/run-many-files.sh", args="5000")
 @expectOutput("stdout")
 Passed: 0, Skipped: 5000, Errors: 0, Failed: 0, Incomplete: 0
 

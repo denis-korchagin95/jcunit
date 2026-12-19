@@ -1,6 +1,6 @@
 @test("It should split args by space into separate arguments")
 @given("none")
-@whenRun("./testers/print-args", args="--flag1 --flag2")
+@whenRun("./testers/print-args.sh", args="--flag1 --flag2")
 @expectOutput("stdout")
 --flag1
 --flag2
@@ -9,7 +9,7 @@
 
 @test("It should pass a single arg correctly")
 @given("none")
-@whenRun("./testers/print-args", args="--only-flag")
+@whenRun("./testers/print-args.sh", args="--only-flag")
 @expectOutput("stdout")
 --only-flag
 
@@ -17,7 +17,7 @@
 
 @test("It should split multiple args correctly")
 @given("none")
-@whenRun("./testers/print-args", args="--flag1 --flag2 --flag3")
+@whenRun("./testers/print-args.sh", args="--flag1 --flag2 --flag3")
 @expectOutput("stdout")
 --flag1
 --flag2
@@ -27,7 +27,7 @@
 
 @test("It should handle multiple consecutive spaces between args")
 @given("none")
-@whenRun("./testers/print-args", args="--flag1  --flag2")
+@whenRun("./testers/print-args.sh", args="--flag1  --flag2")
 @expectOutput("stdout")
 --flag1
 --flag2
@@ -36,7 +36,7 @@
 
 @test("It should handle leading and trailing spaces in args")
 @given("none")
-@whenRun("./testers/print-args", args=" --flag1 --flag2 ")
+@whenRun("./testers/print-args.sh", args=" --flag1 --flag2 ")
 @expectOutput("stdout")
 --flag1
 --flag2
@@ -45,7 +45,7 @@
 
 @test("It should handle tab as delimiter in args")
 @given("none")
-@whenRun("./testers/print-args", args="--flag1	--flag2")
+@whenRun("./testers/print-args.sh", args="--flag1	--flag2")
 @expectOutput("stdout")
 --flag1
 --flag2

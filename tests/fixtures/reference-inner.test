@@ -1,6 +1,6 @@
 @test("A simple passing test")
 @given("none")
-@whenRun("./testers/print-args", args="--hello")
+@whenRun("./testers/print-args.sh", args="--hello")
 @expectOutput("stdout")
 --hello
 

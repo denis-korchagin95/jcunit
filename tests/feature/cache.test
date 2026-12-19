@@ -86,7 +86,7 @@ Passed: 1, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @test("It should not serve stale cache when the content of the same file changes")
 @given("none")
-@whenRun("./testers/rerun-changed-suite")
+@whenRun("./testers/rerun-changed-suite.sh")
 @expectOutput("stdout")
 Test Suite: suite.test
           PASS First test

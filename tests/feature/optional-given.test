@@ -1,6 +1,6 @@
 @test("It should run a program with @given none")
 @given("none")
-@whenRun("./testers/print-args", args="--help")
+@whenRun("./testers/print-args.sh", args="--help")
 @expectOutput("stdout")
 --help
 
@@ -8,13 +8,13 @@
 
 @test("It should run a program with @given none and without args")
 @given("none")
-@whenRun("./testers/print-args")
+@whenRun("./testers/print-args.sh")
 @expectOutput("stdout")
 @endtest
 
 @test("It should run a program with @given none with multiple args")
 @given("none")
-@whenRun("./testers/print-args", args="--flag1 --flag2 --flag3")
+@whenRun("./testers/print-args.sh", args="--flag1 --flag2 --flag3")
 @expectOutput("stdout")
 --flag1
 --flag2
@@ -24,7 +24,7 @@
 
 @test("It should check stderr with @given none")
 @given("none")
-@whenRun("./testers/print-to-stderr", args="--error")
+@whenRun("./testers/print-to-stderr.sh", args="--error")
 @expectOutput("stderr")
 --error
 
@@ -45,7 +45,7 @@ stderr line
 @@test("A skipped test")
 @@given("none")
 @@shouldBeSkipped
-@@whenRun("./testers/print-args", args="--help")
+@@whenRun("./testers/print-args.sh", args="--help")
 @@expectOutput("stdout")
 --help
 
@@ -63,7 +63,7 @@ Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 
 @test("It should pass referenced file path as first argument")
 @given("reference", path="tests/fixtures/sample-input.txt")
-@whenRun("./testers/print-args", args="--flag1")
+@whenRun("./testers/print-args.sh", args="--flag1")
 @expectOutput("stdout")
 tests/fixtures/sample-input.txt
 --flag1
@@ -85,7 +85,7 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @test("It should pipe content to stdin with @given stdin")
 @given("stdin")
 hello from stdin
-@whenRun("./testers/cat-stdin")
+@whenRun("./testers/cat-stdin.sh")
 @expectOutput("stdout")
 hello from stdin
 @endtest
@@ -93,21 +93,21 @@ hello from stdin
 @test("It should pipe stdin with args and no file argument")
 @given("stdin")
 input data
-@whenRun("./testers/cat-stdin", args="--ignored")
+@whenRun("./testers/cat-stdin.sh", args="--ignored")
 @expectOutput("stdout")
 input data
 @endtest
 
 @test("It should pipe empty stdin")
 @given("stdin")
-@whenRun("./testers/cat-stdin")
+@whenRun("./testers/cat-stdin.sh")
 @expectOutput("stdout")
 @endtest
 
 @test("It should still work with @given file")
 @given("file")
 some content
-@whenRun("./testers/print-args", args="--flag1")
+@whenRun("./testers/print-args.sh", args="--flag1")
 @expectOutput("stdout")
 {{any}}
 --flag1

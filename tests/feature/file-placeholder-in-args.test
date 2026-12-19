@@ -1,7 +1,7 @@
 @test("It should place the file where {{file}} placeholder is in args")
 @given("file")
 hello
-@whenRun("./testers/print-args", args="--flag1 {{file}} --flag2")
+@whenRun("./testers/print-args.sh", args="--flag1 {{file}} --flag2")
 @expectOutput("stdout")
 --flag1
 {{any}}
@@ -12,7 +12,7 @@ hello
 @test("It should support {{file}} as the last arg")
 @given("file")
 hello
-@whenRun("./testers/print-args", args="--flag {{file}}")
+@whenRun("./testers/print-args.sh", args="--flag {{file}}")
 @expectOutput("stdout")
 --flag
 {{any}}
@@ -22,7 +22,7 @@ hello
 @test("It should support {{file}} as the only arg")
 @given("file")
 hello
-@whenRun("./testers/print-args", args="{{file}}")
+@whenRun("./testers/print-args.sh", args="{{file}}")
 @expectOutput("stdout")
 {{any}}
 
@@ -31,7 +31,7 @@ hello
 @test("It should support inline {{file}} substitution")
 @given("file")
 hello
-@whenRun("./testers/print-args", args="--input={{file}}")
+@whenRun("./testers/print-args.sh", args="--input={{file}}")
 @expectOutput("stdout")
 --input={{any}}
 
@@ -40,7 +40,7 @@ hello
 @test("It should support multiple {{file}} placeholders")
 @given("file")
 hello
-@whenRun("./testers/print-args", args="{{file}} --sep {{file}}")
+@whenRun("./testers/print-args.sh", args="{{file}} --sep {{file}}")
 @expectOutput("stdout")
 {{any}}
 --sep
@@ -51,7 +51,7 @@ hello
 @test("It should not insert file as argv[1] when {{file}} is used")
 @given("file")
 hello
-@whenRun("./testers/print-args", args="--before {{file}} --after")
+@whenRun("./testers/print-args.sh", args="--before {{file}} --after")
 @expectOutput("stdout")
 --before
 {{any}}
@@ -60,10 +60,10 @@ hello
 @endtest
 
 @test("It should work with reference given and {{file}} placeholder")
-@given("reference", path="./testers/print-args")
-@whenRun("./testers/print-args", args="--input {{file}}")
+@given("reference", path="./testers/print-args.sh")
+@whenRun("./testers/print-args.sh", args="--input {{file}}")
 @expectOutput("stdout")
 --input
-./testers/print-args
+./testers/print-args.sh
 
 @endtest
