@@ -49,6 +49,7 @@ static void print_final_summary(FILE * output, struct tests_results * results);
 void init_application_context(struct application_context * application_context)
 {
     application_context->run_mode = RUN_MODE_PASSTHROUGH;
+    application_context->timeout = DEFAULT_TEST_TIMEOUT;
 }
 
 void fetch_sources(int argc, char * argv[], struct slist * sources)

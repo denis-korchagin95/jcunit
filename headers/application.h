@@ -21,6 +21,7 @@ struct application_context
 {
     unsigned int run_mode;
     unsigned int options;
+    unsigned int timeout;
 };
 
 struct test_suites

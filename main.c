@@ -41,6 +41,8 @@ int main(int argc, char * argv[])
         no_summary = 1;
     }
 
+    default_timeout = application_context.timeout;
+
     if (application_context.options & OPTION_SHOW_HELP) {
         show_help(PROGRAM_NAME, stdout);
         exit(exit_code);
@@ -106,6 +108,9 @@ void show_help(const char * name, FILE * output)
     fprintf(output, "OPTIONS\n");
     fprintf(output, "\t--run-mode=(detail|passthrough) default: passthrough\n\t    "
                     "The mode of showing the results of testing.\n\n");
+    fprintf(output, "\t--timeout=SECONDS default: %d\n\t    "
+                    "The time limit of each program, 0 means no limit. "
+                    "The 'timeout' argument of a test overrides it.\n\n", DEFAULT_TEST_TIMEOUT);
     fprintf(output, "\t--help\n\t    Show this message.\n\n");
     fprintf(output, "\t--colors\n\t    Enable colored diff output.\n\n");
     fprintf(output, "\t--version\n\t    Show version of this program.\n\n");

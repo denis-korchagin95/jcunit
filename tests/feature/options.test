@@ -53,12 +53,36 @@ The unknown option: --no-summary=false!
 @endtest
 
 @test("It should accept all options without extra characters")
-@whenRun("./bin/jcunit", args="--run-mode=detail --colors --no-cache --clear-cache --no-summary tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/jcunit", args="--run-mode=detail --colors --no-cache --clear-cache --no-summary --timeout=10 tests/fixtures/empty-stdin-inner.test")
 @expectOutput("stdout")
 Test Suite: empty-stdin-inner.test
           PASS Without given
           PASS Given none
           PASS Given file
 
+
+@endtest
+
+@test("It should show an error on a not numeric timeout")
+@whenRun("./bin/jcunit", args="--timeout=abc tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stderr")
+The timeout must be a number of seconds from 0 to 86400!
+
+@endtest
+
+@test("It should show an error on an empty timeout")
+@whenRun("./bin/jcunit", args="--timeout= tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stderr")
+The timeout must be a number of seconds from 0 to 86400!
+
+@endtest
+
+@test("It should show an error on a too big timeout")
+@whenRun("./bin/jcunit", args="--timeout=86401 tests/fixtures/empty-stdin-inner.test")
+@expectExitCode("1")
+@expectOutput("stderr")
+The timeout must be a number of seconds from 0 to 86400!
 
 @endtest

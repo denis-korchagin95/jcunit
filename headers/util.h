@@ -2,11 +2,14 @@
 #define JCUNIT_UTIL_H 1
 
 #include <stddef.h>
+#include <stdbool.h>
 
 size_t align_up(size_t size, size_t alignment);
 
 const char * duplicate_cstring(const char * path);
 const char * basename(const char * path);
+
+bool parse_number(const char * source, unsigned int max, unsigned int * number);
 
 void cleanup(void);
 

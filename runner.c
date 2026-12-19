@@ -35,6 +35,7 @@ static void try_to_run_program(
     const char * program,
     const char * given_filename,
     const char * extra_args,
+    unsigned int timeout,
     struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output,
@@ -49,6 +50,8 @@ static struct abstract_test_result * run_skipped_test(struct abstract_test * tes
 static test_runner_func * resolve_test_runner(struct abstract_test * test);
 
 static struct abstract_test_result * program_runner_test_runner(struct abstract_test * test);
+
+unsigned int default_timeout = DEFAULT_TEST_TIMEOUT;
 
 static char jcunit_given_file_template[] = "/tmp/jcunit_gf_XXXXXXXXXXXX";
 static char stdout_output_buffer[MAX_PROCESS_OUTPUT_BUFFER_LEN];
@@ -138,6 +141,7 @@ void try_to_run_program(
     const char * program,
     const char * filename,
     const char * extra_args,
+    unsigned int timeout,
     struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output,
@@ -249,6 +253,7 @@ void try_to_run_program(
             *exit_code = child_process_run(
                 args[0],
                 args,
+                timeout,
                 stdin_input,
                 stdout_output,
                 stderr_output,
@@ -356,10 +361,13 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
         }
     }
 
+    test_result->timeout = (test->flags & TEST_FLAG_HAS_TIMEOUT) ? test->timeout : default_timeout;
+
     try_to_run_program(
         executable->value,
         test_result->given_filename != NULL ? test_result->given_filename->value : NULL,
         this_test->program_args != NULL ? this_test->program_args->value : NULL,
+        test_result->timeout,
         stdin_input,
         &stdout_output,
         &stderr_output,

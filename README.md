@@ -62,6 +62,7 @@ jcunit [options] path [paths...]
 | Option | Description |
 |---|---|
 | `--run-mode=(detail\|passthrough)` | Output mode (default: `passthrough`) |
+| `--timeout=SECONDS` | Time limit of each program (default: `60`, `0` means no limit) |
 | `--colors` | Enable colored diff output |
 | `--no-cache` | Disable cache for parsing and assembling phases |
 | `--clear-cache` | Clear the cache file before running |
@@ -76,6 +77,7 @@ Caching can also be disabled by setting the environment variable `JCUNIT_NO_CACH
 A test file contains one or more tests. Each test has:
 
 - `@test("name")` — test declaration
+- `@test("name", timeout="5")` — test declaration with the time limit of its program in seconds; it overrides `--timeout`, `0` means no limit
 - `@given("file")` — input file content (follows on next lines)
 - `@given("none")` — no input file; the program is invoked without a file argument (the same as a test without `@given`)
 - `@given("reference", path="path/to/file.txt")` — use an existing file; the path is passed as-is as the first argument
@@ -94,6 +96,8 @@ A test fails when its program:
 - is terminated by a signal (e.g. `SIGSEGV`), no matter what the test expects;
 - exits with a code other than the one given in `@expectExitCode`;
 - exits with a non-zero code when the test has neither `@expectExitCode` nor a non-empty `@expectOutput("stderr")`.
+
+A program that exceeds the time limit is stopped together with the processes it started, and the test ends with an error.
 
 A test with `@shouldBeSkipped` is **skipped**.
 

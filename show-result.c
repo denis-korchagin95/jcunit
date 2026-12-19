@@ -119,6 +119,9 @@ void print_program_runner_error(struct program_runner_test_result * test_result,
         case ERROR_CODE_OUTPUT_TOO_LONG:
             fprintf(output, "The program output is too long!\n");
             break;
+        case ERROR_CODE_TIMEOUT:
+            fprintf(output, "The program exceeded the timeout of %u s!\n", test_result->timeout);
+            break;
         case ERROR_CODE_CANNOT_RUN:
             fprintf(
                 output,

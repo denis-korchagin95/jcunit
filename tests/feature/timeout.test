@@ -1,0 +1,55 @@
+@test("It should stop a program on the timeout from the command line")
+@given("file", filename="some-test.test")
+
+@@test("A hung program")
+@@whenRun("/bin/sleep", args="30")
+@@expectOutput("stdout")
+@@endtest
+
+@@test("A slow program without the limit", timeout="0")
+@@whenRun("/bin/sleep", args="1.1")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/jcunit", args="--timeout=1")
+@expectExitCode("2")
+@expectOutput("stdout")
+E.                                                 (100%)
+
+There are 1 errors:
+
+1) some-test.test : A hung program
+The program exceeded the timeout of 1 s!
+
+Time: {{any}}
+FAILED!
+Passed: 1, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should stop a program on the timeout from the test")
+@given("file", filename="some-test.test")
+
+@@test("A hung program with closed outputs", timeout="1")
+@@whenRun("./testers/hang.sh")
+@@expectOutput("stdout")
+started
+
+@@endtest
+
+@whenRun("./bin/jcunit", args="--timeout=30")
+@expectExitCode("2")
+@expectOutput("stdout")
+E                                                  (100%)
+
+There are 1 errors:
+
+1) some-test.test : A hung program with closed outputs
+The program exceeded the timeout of 1 s!
+[stderr] some error
+
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@endtest

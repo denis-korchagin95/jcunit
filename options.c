@@ -4,6 +4,8 @@
 #include "headers/options.h"
 #include "headers/errors.h"
 #include "headers/application.h"
+#include "headers/compiler.h"
+#include "headers/util.h"
 
 
 void parse_options(int argc, char * argv[], struct application_context * application_context)
@@ -31,6 +33,12 @@ void parse_options(int argc, char * argv[], struct application_context * applica
                 continue;
             }
             jcunit_fatal_error("The unknown run mode '%s'!", run_mode);
+        }
+        if (strncmp("--timeout=", arg, sizeof("--timeout=") - 1) == 0) {
+            if (!parse_number(arg + sizeof("--timeout=") - 1, MAX_TEST_TIMEOUT, &application_context->timeout)) {
+                jcunit_fatal_error("The timeout must be a number of seconds from 0 to %d!", MAX_TEST_TIMEOUT);
+            }
+            continue;
         }
         if (strcmp("--help", arg) == 0) {
             application_context->options |= OPTION_SHOW_HELP;

@@ -161,6 +161,7 @@ static int serialize_test_suite(FILE * f, struct test_suite * suite)
 
         if (!write_uint32(f, test->kind)) return 0;
         if (!write_uint32(f, test->flags)) return 0;
+        if (!write_uint32(f, test->timeout)) return 0;
         if (!write_string_field(f, test->name)) return 0;
 
         if (test->kind == TEST_KIND_PROGRAM_RUNNER) {
@@ -211,10 +212,11 @@ static struct test_suite * deserialize_test_suite(
     );
 
     for (i = 0; i < tests_count; ++i) {
-        uint32_t kind, flags;
+        uint32_t kind, flags, timeout;
 
         if (!buf_read_uint32(buf, &kind)) return NULL;
         if (!buf_read_uint32(buf, &flags)) return NULL;
+        if (!buf_read_uint32(buf, &timeout)) return NULL;
 
         if (kind == TEST_KIND_PROGRAM_RUNNER) {
             struct program_runner_test * prt = memory_blob_pool_alloc_zeroed(
@@ -222,6 +224,7 @@ static struct test_suite * deserialize_test_suite(
             );
             prt->base.kind = kind;
             prt->base.flags = flags;
+            prt->base.timeout = timeout;
             prt->base.test_suite = suite;
             prt->base.name = buf_read_string_field(buf);
             string_protect(prt->base.name);

@@ -7,6 +7,7 @@
 #define ERROR_CODE_READ_CHILD_DATA  (3)
 #define ERROR_CODE_OUTPUT_TOO_LONG  (4)
 #define ERROR_CODE_CANNOT_RUN       (5)
+#define ERROR_CODE_TIMEOUT          (6)
 
 struct process_input
 {
@@ -26,6 +27,7 @@ struct process_output
 int child_process_run(
     const char * path,
     char * argv[],
+    unsigned int timeout,
     struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output,

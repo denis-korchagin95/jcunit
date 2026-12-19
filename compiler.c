@@ -47,7 +47,6 @@ static struct ast_requirement * find_ast_requirement_by_name(
 static test_compiler_func * resolve_test_compiler_func(struct ast_test * ast_test);
 static test_requirement_compiler_func * resolve_test_requirement_compiler(struct ast_requirement * requirement);
 static int resolve_stream_code_by_name(struct string * name);
-static bool parse_exit_code(struct string * source, unsigned int * exit_code);
 
 static struct test_suite * make_test_suite(struct source * source, const char * name, unsigned int tests_count);
 static struct program_runner_test * make_program_runner_test(void);
@@ -443,30 +442,13 @@ void expect_exit_code_requirement_compiler(struct test_requirement_compiler_cont
     if (argument->name != NULL && strcmp("code", argument->name->value) != 0) {
         jcunit_fatal_error("Unknown named argument '%s' for the 'expectExitCode' requirement!", argument->name->value);
     }
-    if (!parse_exit_code(argument->value, &context->test->expected_exit_code)) {
+    if (!parse_number(argument->value->value, MAX_EXIT_CODE, &context->test->expected_exit_code)) {
         jcunit_fatal_error(
             "The exit code must be a number from 0 to %d for the 'expectExitCode' requirement!",
             MAX_EXIT_CODE
         );
     }
     context->test->base.flags |= TEST_FLAG_HAS_EXIT_CODE | TEST_FLAG_HAS_THEN;
-}
-
-bool parse_exit_code(struct string * source, unsigned int * exit_code)
-{
-    unsigned int i, result = 0;
-
-    for (i = 0; i < source->len; ++i) {
-        if (source->value[i] < '0' || source->value[i] > '9') {
-            return false;
-        }
-        result = result * 10 + (unsigned int)(source->value[i] - '0');
-        if (result > MAX_EXIT_CODE) {
-            return false;
-        }
-    }
-    *exit_code = result;
-    return source->len > 0;
 }
 
 void should_be_skipped_requirement_compiler(struct test_requirement_compiler_context * context)
@@ -524,6 +506,19 @@ void test_arguments_compiler(struct abstract_test * test, struct ast_test * ast_
                 jcunit_fatal_error("Cannot be both definition of 'name' named and unnamed for the 'test' directive!");
             }
             name = argument->value;
+            continue;
+        }
+        if (strcmp("timeout", argument->name->value) == 0) {
+            if (test->flags & TEST_FLAG_HAS_TIMEOUT) {
+                jcunit_fatal_error("Cannot be redefinition of 'timeout' for the 'test' directive!");
+            }
+            if (!parse_number(argument->value->value, MAX_TEST_TIMEOUT, &test->timeout)) {
+                jcunit_fatal_error(
+                    "The 'timeout' must be a number of seconds from 0 to %d for the 'test' directive!",
+                    MAX_TEST_TIMEOUT
+                );
+            }
+            test->flags |= TEST_FLAG_HAS_TIMEOUT;
             continue;
         }
         jcunit_fatal_error("Unknown named argument '%s' for the 'test' directive!", argument->name->value);

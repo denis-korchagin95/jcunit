@@ -39,6 +39,24 @@ const char * duplicate_cstring(const char * src)
     return dest;
 }
 
+bool parse_number(const char * source, unsigned int max, unsigned int * number)
+{
+    unsigned int result = 0;
+    const char * iterator;
+
+    for (iterator = source; *iterator != '\0'; ++iterator) {
+        if (*iterator < '0' || *iterator > '9') {
+            return false;
+        }
+        result = result * 10 + (unsigned int)(*iterator - '0');
+        if (result > max) {
+            return false;
+        }
+    }
+    *number = result;
+    return iterator != source;
+}
+
 void cleanup(void)
 {
     memory_blob_pool_destroy_pools();

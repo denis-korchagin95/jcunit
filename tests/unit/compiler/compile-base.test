@@ -91,3 +91,42 @@ Missing the 'name' named argument (can be unnamed) for the 'test' directive!
 The duplicate 'shouldBeSkipped' requirement for the test 'Some Test Name'!
 
 @endtest
+
+@test("It should show an error on a not numeric 'timeout' of the 'test' directive")
+@given("file")
+
+@@test("Some Test Name", timeout="1.5")
+@@whenRun("./bin/some-program")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directive!
+
+@endtest
+
+@test("It should show an error on an empty 'timeout' of the 'test' directive")
+@given("file")
+
+@@test("Some Test Name", timeout="")
+@@whenRun("./bin/some-program")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+The 'timeout' must be a number of seconds from 0 to 86400 for the 'test' directive!
+
+@endtest
+
+@test("It should show an error on duplicate 'timeout' of the 'test' directive")
+@given("file")
+
+@@test("Some Test Name", timeout="1", timeout="2")
+@@whenRun("./bin/some-program")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+Cannot be redefinition of 'timeout' for the 'test' directive!
+
+@endtest

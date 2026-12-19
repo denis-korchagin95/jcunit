@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <time.h>
 
 #include "headers/child-process.h"
 #include "headers/errors.h"
@@ -26,19 +27,29 @@
 
 #define DISCARD_BUFFER_SIZE (4096)
 
+#define STOP_SIGNALS_COUNT (3)
+
 static int pipes[PIPE_COUNT][2] = {0};
+static const int stop_signals[STOP_SIGNALS_COUNT] = {SIGINT, SIGTERM, SIGHUP};
+static volatile pid_t running_group = 0;
 
 static bool write_input_chunk(int fd, struct process_input * input, unsigned int * written);
 static bool read_output_chunk(int fd, struct process_output * output);
-static void exchange_data(
+static bool exchange_data(
     struct process_input * stdin_input,
     struct process_output * stdout_output,
-    struct process_output * stderr_output
+    struct process_output * stderr_output,
+    const struct timespec * start,
+    unsigned int timeout
 );
+static bool wait_for_exit(pid_t pid, int * status, const struct timespec * start, unsigned int timeout);
+static int get_remaining_time(const struct timespec * start, unsigned int timeout);
+static void stop_with_running_group(int signal_number);
 
 int child_process_run(
     const char * path,
     char * argv[],
+    unsigned int timeout,
     struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output,
@@ -47,7 +58,11 @@ int child_process_run(
     pid_t pid;
     int status, exec_error;
     int exec_error_pipe[2];
+    unsigned int i;
+    bool is_in_time;
+    struct timespec start;
     void (*sigpipe_handler)(int);
+    void (*stop_handlers[STOP_SIGNALS_COUNT])(int);
 
     if (stdin_input != NULL) {
         if (pipe(pipes[PIPE_STDIN]) < 0) {
@@ -74,6 +89,8 @@ int child_process_run(
     /* the program may exit without reading its stdin */
     sigpipe_handler = signal(SIGPIPE, SIG_IGN);
 
+    clock_gettime(CLOCK_MONOTONIC, &start);
+
     pid = fork();
 
     if(pid < 0) {
@@ -82,6 +99,9 @@ int child_process_run(
 
     if (pid == 0) {
         signal(SIGPIPE, sigpipe_handler);
+        if (timeout > 0) {
+            setpgid(0, 0);
+        }
         dup2(pipes[PIPE_STDIN][PIPE_INPUT_FD], STDIN_FILENO);
         close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
         if (stdin_input != NULL) {
@@ -111,12 +131,34 @@ int child_process_run(
     close(pipes[PIPE_STDERR][PIPE_OUTPUT_FD]);
     close(exec_error_pipe[PIPE_OUTPUT_FD]);
 
+    if (timeout > 0) {
+        /* the own group allows to stop the program with all its children, but Ctrl+C doesn't reach this group */
+        setpgid(pid, pid);
+        running_group = pid;
+        for (i = 0; i < STOP_SIGNALS_COUNT; ++i) {
+            stop_handlers[i] = signal(stop_signals[i], stop_with_running_group);
+            if (stop_handlers[i] == SIG_IGN) {
+                signal(stop_signals[i], SIG_IGN);
+            }
+        }
+    }
+
     /* use all pipes at once before waitpid to avoid deadlock */
-    exchange_data(stdin_input, stdout_output, stderr_output);
+    is_in_time = exchange_data(stdin_input, stdout_output, stderr_output, &start, timeout)
+        && wait_for_exit(pid, &status, &start, timeout);
 
+    if (!is_in_time) {
+        kill(-pid, SIGKILL);
+        waitpid(pid, &status, 0);
+        stdout_output->error_code = ERROR_CODE_TIMEOUT;
+    }
+
+    if (timeout > 0) {
+        for (i = 0; i < STOP_SIGNALS_COUNT; ++i) {
+            signal(stop_signals[i], stop_handlers[i]);
+        }
+    }
     signal(SIGPIPE, sigpipe_handler);
-
-    waitpid(pid, &status, 0);
 
     if (read(exec_error_pipe[PIPE_INPUT_FD], &exec_error, sizeof(exec_error)) == (ssize_t)sizeof(exec_error)) {
         stdout_output->error_code = ERROR_CODE_CANNOT_RUN;
@@ -127,6 +169,42 @@ int child_process_run(
     *signal_number = WIFSIGNALED(status) ? WTERMSIG(status) : 0;
 
     return WIFEXITED(status) ? WEXITSTATUS(status) : 0;
+}
+
+bool wait_for_exit(pid_t pid, int * status, const struct timespec * start, unsigned int timeout)
+{
+    if (timeout == 0) {
+        waitpid(pid, status, 0);
+        return true;
+    }
+    while (waitpid(pid, status, WNOHANG) == 0) {
+        if (get_remaining_time(start, timeout) == 0) {
+            return false;
+        }
+        poll(NULL, 0, 1);
+    }
+    return true;
+}
+
+/* in milliseconds, -1 means no limit as in poll */
+int get_remaining_time(const struct timespec * start, unsigned int timeout)
+{
+    struct timespec now;
+    long elapsed;
+
+    if (timeout == 0) {
+        return -1;
+    }
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    elapsed = (long)(now.tv_sec - start->tv_sec) * 1000 + (now.tv_nsec - start->tv_nsec) / 1000000;
+    return elapsed < (long)timeout * 1000 ? (int)((long)timeout * 1000 - elapsed) : 0;
+}
+
+void stop_with_running_group(int signal_number)
+{
+    kill(-running_group, SIGKILL);
+    signal(signal_number, SIG_DFL);
+    raise(signal_number);
 }
 
 bool write_input_chunk(int fd, struct process_input * input, unsigned int * written)
@@ -168,10 +246,12 @@ bool read_output_chunk(int fd, struct process_output * output)
     return true;
 }
 
-void exchange_data(
+bool exchange_data(
     struct process_input * stdin_input,
     struct process_output * stdout_output,
-    struct process_output * stderr_output
+    struct process_output * stderr_output,
+    const struct timespec * start,
+    unsigned int timeout
 ) {
     struct pollfd fds[PIPE_COUNT];
     unsigned int i, written = 0;
@@ -197,7 +277,16 @@ void exchange_data(
     fds[PIPE_STDERR].events = POLLIN;
 
     while (fds[PIPE_STDIN].fd >= 0 || fds[PIPE_STDOUT].fd >= 0 || fds[PIPE_STDERR].fd >= 0) {
-        if (poll(fds, PIPE_COUNT, -1) < 0) {
+        int remaining_time = get_remaining_time(start, timeout);
+        if (remaining_time == 0) {
+            for (i = 0; i < PIPE_COUNT; ++i) {
+                if (fds[i].fd >= 0) {
+                    close(fds[i].fd);
+                }
+            }
+            return false;
+        }
+        if (poll(fds, PIPE_COUNT, remaining_time) < 0) {
             if (errno == EINTR) {
                 continue;
             }
@@ -228,4 +317,5 @@ void exchange_data(
             }
         }
     }
+    return true;
 }

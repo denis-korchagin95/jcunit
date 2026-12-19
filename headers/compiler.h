@@ -7,6 +7,11 @@
 #define TEST_FLAG_INCOMPLETE    (8)
 #define TEST_FLAG_SKIPPED       (16)
 #define TEST_FLAG_HAS_EXIT_CODE (32)
+#define TEST_FLAG_HAS_TIMEOUT   (64)
+
+/* in seconds */
+#define DEFAULT_TEST_TIMEOUT    (60)
+#define MAX_TEST_TIMEOUT        (86400)
 
 #define TEST_KIND_PROGRAM_RUNNER (1)
 
@@ -34,6 +39,7 @@ struct abstract_test {
     struct test_suite * test_suite;
     unsigned int kind;
     unsigned int flags;
+    unsigned int timeout;              /* in seconds, it is set only with TEST_FLAG_HAS_TIMEOUT */
 };
 
 struct program_runner_test {
