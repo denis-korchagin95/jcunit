@@ -18,7 +18,7 @@
 #include "headers/allocator.h"
 
 
-#define MAX_PROCESS_OUTPUT_BUFFER_LEN (8192)
+#define MAX_PROCESS_OUTPUT_BUFFER_LEN (64 * 1024)
 #define MAX_TEST_GIVEN_FILENAME_LEN (255)
 #define GIVEN_DIRECTORY_TEMPLATE "/tmp/jcunit_gd_XXXXXXXXXXXX"
 #define MAX_ARGS 32

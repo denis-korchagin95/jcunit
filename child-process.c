@@ -1,5 +1,11 @@
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE
+#endif
+
 #include <unistd.h>
+#include <fcntl.h>
 #include <poll.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <sys/wait.h>
 #include <stdlib.h>
@@ -22,10 +28,10 @@
 
 static int pipes[PIPE_COUNT][2] = {0};
 
+static bool write_input_chunk(int fd, struct process_input * input, unsigned int * written);
 static bool read_output_chunk(int fd, struct process_output * output);
-static void read_outputs(
-    int stdout_fd,
-    int stderr_fd,
+static void exchange_data(
+    struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output
 );
@@ -39,6 +45,7 @@ int child_process_run(
 ) {
     pid_t pid;
     int status;
+    void (*sigpipe_handler)(int);
 
     if (stdin_input != NULL) {
         if (pipe(pipes[PIPE_STDIN]) < 0) {
@@ -52,6 +59,9 @@ int child_process_run(
         jcunit_fatal_error("Cannot create stderr pipe: \"%s\"!", strerror(errno));
     }
 
+    /* the program may exit without reading its stdin */
+    sigpipe_handler = signal(SIGPIPE, SIG_IGN);
+
     pid = fork();
 
     if(pid < 0) {
@@ -59,6 +69,7 @@ int child_process_run(
     }
 
     if (pid == 0) {
+        signal(SIGPIPE, sigpipe_handler);
         if (stdin_input != NULL) {
             dup2(pipes[PIPE_STDIN][PIPE_INPUT_FD], STDIN_FILENO);
             close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
@@ -79,23 +90,14 @@ int child_process_run(
 
     if (stdin_input != NULL) {
         close(pipes[PIPE_STDIN][PIPE_INPUT_FD]);
-        if (stdin_input->data != NULL && stdin_input->len > 0) {
-            ssize_t wr = write(pipes[PIPE_STDIN][PIPE_OUTPUT_FD], stdin_input->data, stdin_input->len);
-            (void)wr;
-        }
-        close(pipes[PIPE_STDIN][PIPE_OUTPUT_FD]);
     }
-
     close(pipes[PIPE_STDOUT][PIPE_OUTPUT_FD]);
     close(pipes[PIPE_STDERR][PIPE_OUTPUT_FD]);
 
-    /* read both pipes before waitpid to avoid deadlock */
-    read_outputs(
-        pipes[PIPE_STDOUT][PIPE_INPUT_FD],
-        pipes[PIPE_STDERR][PIPE_INPUT_FD],
-        stdout_output,
-        stderr_output
-    );
+    /* use all pipes at once before waitpid to avoid deadlock */
+    exchange_data(stdin_input, stdout_output, stderr_output);
+
+    signal(SIGPIPE, sigpipe_handler);
 
     waitpid(pid, &status, 0);
 
@@ -104,6 +106,17 @@ int child_process_run(
     }
 
     return -1;
+}
+
+bool write_input_chunk(int fd, struct process_input * input, unsigned int * written)
+{
+    ssize_t nbytes = write(fd, input->data + *written, input->len - *written);
+
+    if (nbytes < 0) {
+        return errno == EINTR || errno == EAGAIN;
+    }
+    *written += (unsigned int)nbytes;
+    return *written < input->len;
 }
 
 bool read_output_chunk(int fd, struct process_output * output)
@@ -134,48 +147,63 @@ bool read_output_chunk(int fd, struct process_output * output)
     return true;
 }
 
-void read_outputs(
-    int stdout_fd,
-    int stderr_fd,
+void exchange_data(
+    struct process_input * stdin_input,
     struct process_output * stdout_output,
     struct process_output * stderr_output
 ) {
-    struct pollfd fds[2];
-    struct process_output * outputs[2];
-    unsigned int i, opened = 2;
+    struct pollfd fds[PIPE_COUNT];
+    unsigned int i, written = 0;
 
-    fds[0].fd = stdout_fd;
-    fds[0].events = POLLIN;
-    outputs[0] = stdout_output;
+    fds[PIPE_STDIN].fd = -1;
+    fds[PIPE_STDIN].events = POLLOUT;
+    if (stdin_input != NULL) {
+        int stdin_fd = pipes[PIPE_STDIN][PIPE_OUTPUT_FD];
+        if (stdin_input->data != NULL && stdin_input->len > 0) {
+            if (fcntl(stdin_fd, F_SETFL, O_NONBLOCK) < 0) {
+                jcunit_fatal_error("Cannot set up the stdin pipe: \"%s\"!", strerror(errno));
+            }
+            fds[PIPE_STDIN].fd = stdin_fd;
+        } else {
+            close(stdin_fd);
+        }
+    }
 
-    fds[1].fd = stderr_fd;
-    fds[1].events = POLLIN;
-    outputs[1] = stderr_output;
+    fds[PIPE_STDOUT].fd = pipes[PIPE_STDOUT][PIPE_INPUT_FD];
+    fds[PIPE_STDOUT].events = POLLIN;
 
-    while (opened > 0) {
-        if (poll(fds, 2, -1) < 0) {
+    fds[PIPE_STDERR].fd = pipes[PIPE_STDERR][PIPE_INPUT_FD];
+    fds[PIPE_STDERR].events = POLLIN;
+
+    while (fds[PIPE_STDIN].fd >= 0 || fds[PIPE_STDOUT].fd >= 0 || fds[PIPE_STDERR].fd >= 0) {
+        if (poll(fds, PIPE_COUNT, -1) < 0) {
             if (errno == EINTR) {
                 continue;
             }
-            jcunit_fatal_error("Cannot wait for the output of the child process: \"%s\"!", strerror(errno));
+            jcunit_fatal_error("Cannot exchange data with the child process: \"%s\"!", strerror(errno));
         }
-        for (i = 0; i < 2; ++i) {
-            bool can_continue;
+        for (i = 0; i < PIPE_COUNT; ++i) {
+            bool can_continue = false;
             if (fds[i].fd < 0 || fds[i].revents == 0) {
                 continue;
             }
-            can_continue = read_output_chunk(fds[i].fd, outputs[i]);
-            /*
-             * Too long stdout is always an error, so it's closed to stop an endless program.
-             * Too long stderr is read to the end, because the program may be correct.
-             */
-            if (outputs[i] == stdout_output && stdout_output->error_code == ERROR_CODE_OUTPUT_TOO_LONG) {
-                can_continue = false;
+            switch (i) {
+                case PIPE_STDIN:
+                    can_continue = write_input_chunk(fds[i].fd, stdin_input, &written);
+                    break;
+                case PIPE_STDOUT:
+                    /* too long stdout is always an error, so it's closed to stop an endless program */
+                    can_continue = read_output_chunk(fds[i].fd, stdout_output)
+                        && stdout_output->error_code != ERROR_CODE_OUTPUT_TOO_LONG;
+                    break;
+                case PIPE_STDERR:
+                    /* too long stderr is read to the end, because the program may be correct */
+                    can_continue = read_output_chunk(fds[i].fd, stderr_output);
+                    break;
             }
             if (!can_continue) {
                 close(fds[i].fd);
                 fds[i].fd = -1;
-                --opened;
             }
         }
     }

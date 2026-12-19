@@ -51,7 +51,7 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @@test("test")
 @@given("none")
-@@whenRun("./testers/print-bytes.sh", args="2 9000 1")
+@@whenRun("./testers/print-bytes.sh", args="2 70000 1")
 @@expectOutput("stdout")
 
 @@endtest
@@ -66,5 +66,21 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 @given("none")
 @whenRun("./testers/print-bytes.sh", args="2 200000")
 @expectOutput("stdout")
+
+@endtest
+
+@test("It should pass big stdin to a program and check its big output")
+@given("none")
+@whenRun("./testers/big-stdin.sh", args="/bin/cat same")
+@expectOutput("stdout")
+Passed: 20, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should run a program which does not read its big stdin")
+@given("none")
+@whenRun("./testers/big-stdin.sh", args="/usr/bin/true empty")
+@expectOutput("stdout")
+Passed: 20, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 
 @endtest

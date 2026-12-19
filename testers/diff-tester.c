@@ -7,7 +7,7 @@
 #include "../headers/errors.h"
 
 
-#define MAX_INPUT_SIZE (8192)
+#define MAX_INPUT_SIZE (64 * 1024)
 
 static char input_buffer[MAX_INPUT_SIZE];
 
