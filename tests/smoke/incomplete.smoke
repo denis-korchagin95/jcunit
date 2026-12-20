@@ -1,0 +1,3 @@
+@test("An incomplete test")
+@whenRun("/bin/echo")
+@endtest

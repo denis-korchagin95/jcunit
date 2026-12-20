@@ -96,6 +96,7 @@ Test Suite: some-test.test
 @@endtest
 
 @whenRun("./bin/jcunit", args="--run-mode=detail --no-summary")
+@expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test
     INCOMPLETE An incomplete test

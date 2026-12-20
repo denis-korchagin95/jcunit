@@ -99,6 +99,7 @@ int main(int argc, char * argv[])
         tests_results->error_count > 0
         || tests_results->failure_count > 0
         || tests_results->broken_files_count > 0
+        || tests_results->incomplete_count > 0
     ) {
         exit_code = 2;
     }

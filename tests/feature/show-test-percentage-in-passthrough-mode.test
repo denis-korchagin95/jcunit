@@ -6,11 +6,16 @@
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 I                                                  (100%)
 
+There are 1 incomplete tests:
+
+1) {{any}} : Some test
+
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+FAILED!
 Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 1
 
 @endtest
@@ -31,11 +36,18 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 1
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 III                                                (100%)
 
+There are 3 incomplete tests:
+
+1) {{any}} : Some test #1
+2) {{any}} : Some test #2
+3) {{any}} : Some test #3
+
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+FAILED!
 Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 3
 
 @endtest
@@ -248,12 +260,17 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 3
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII ( 98%)
 I                                                  (100%)
 
+There are 51 incomplete tests:
+
+{{any}}
+
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+FAILED!
 Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 51
 
 @endtest

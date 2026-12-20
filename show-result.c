@@ -198,6 +198,17 @@ void show_failure_test_result(FILE * output, struct abstract_test_result * test_
     print_stderr_output(prt, output);
 }
 
+void show_incomplete_test_result(FILE * output, struct abstract_test_result * test_result, unsigned int incomplete_number)
+{
+    fprintf(
+        output,
+        "%u) %s : %s\n",
+        incomplete_number,
+        test_result->test->test_suite->name,
+        test_result->name->value
+    );
+}
+
 void print_exit_code(struct program_runner_test_result * test_result, FILE * output)
 {
     struct program_runner_test * test = (struct program_runner_test *)test_result->base.test;

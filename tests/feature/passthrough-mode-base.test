@@ -98,11 +98,16 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@endtest
 
 @whenRun("./bin/jcunit")
+@expectExitCode("2")
 @expectOutput("stdout")
 I                                                  (100%)
 
+There are 1 incomplete tests:
+
+1) {{any}} : An incomplete test
+
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+FAILED!
 Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 1
 
 @endtest

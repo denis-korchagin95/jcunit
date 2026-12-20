@@ -33,7 +33,7 @@ Test Suite: some-test.test
        SKIPPED It should tokenize an 'EOF' token on empty file
 
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+OK, but some tests were skipped!
 Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 
 @endtest
@@ -55,7 +55,7 @@ Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 S                                                  (100%)
 
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+OK, but some tests were skipped!
 Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 
 @endtest
@@ -78,7 +78,7 @@ stderr line
 S                                                  (100%)
 
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+OK, but some tests were skipped!
 Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 
 @endtest

@@ -93,12 +93,13 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@endtest
 
 @whenRun("./bin/jcunit", args="--run-mode=detail")
+@expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test
     INCOMPLETE An incomplete test
 
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+FAILED!
 Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 1
 
 @endtest
@@ -129,13 +130,14 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 1
 @@endtest
 
 @whenRun("./bin/jcunit", args="--run-mode=detail")
+@expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test
     INCOMPLETE An incomplete test
           PASS A passed test
 
 Time: {{any}}
-OK, but some tests were skipped or incomplete!
+FAILED!
 Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 1
 
 @endtest

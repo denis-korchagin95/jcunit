@@ -63,11 +63,11 @@ static char given_filename[sizeof(GIVEN_DIRECTORY_TEMPLATE) + 1 + MAX_TEST_GIVEN
 
 struct abstract_test_result * test_run(struct abstract_test * test)
 {
-    if (test->flags & TEST_FLAG_INCOMPLETE) {
-        return run_incomplete_test(test);
-    }
     if (test->flags & TEST_FLAG_SKIPPED) {
         return run_skipped_test(test);
+    }
+    if (test->flags & TEST_FLAG_INCOMPLETE) {
+        return run_incomplete_test(test);
     }
     {
         test_runner_func * runner = resolve_test_runner(test);
@@ -405,6 +405,7 @@ struct abstract_test_result * run_incomplete_test(struct abstract_test * test)
     struct abstract_test_result * test_result = memory_blob_pool_alloc_zeroed(&memory_pool, sizeof(struct abstract_test_result));
     test_result->kind = TEST_RESULT_KIND_PROGRAM_RUNNER;
     test_result->status = TEST_RESULT_STATUS_INCOMPLETE;
+    test_result->test = test;
     test_result->name = test->name;
     string_protect(test->name);
     return test_result;

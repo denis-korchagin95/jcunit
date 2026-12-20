@@ -1,0 +1,69 @@
+@test("It should show a skipped test without expectations as skipped")
+@given("file", filename="some-test.test")
+
+@@test("A skipped incomplete test")
+@@shouldBeSkipped
+@@whenRun("/bin/echo")
+@@endtest
+
+@whenRun("./bin/jcunit", args="--no-cache")
+@expectExitCode("0")
+@expectOutput("stdout")
+S                                                  (100%)
+
+Time: {{any}}
+OK, but some tests were skipped!
+Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
+
+@endtest
+
+@test("It should show incomplete tests after errors and failures")
+@given("file", filename="some-test.test")
+
+@@test("An incomplete test")
+@@whenRun("/bin/echo")
+@@endtest
+
+@@test("A failure test")
+@@whenRun("/bin/echo")
+@@expectExitCode("1")
+@@endtest
+
+@@test("An error test")
+@@whenRun("./bin/some-program")
+@@expectExitCode("0")
+@@endtest
+
+@@test("Another incomplete test")
+@@whenRun("/bin/echo")
+@@endtest
+
+@whenRun("./bin/jcunit", args="--no-cache")
+@expectExitCode("2")
+@expectOutput("stdout")
+IFEI                                               (100%)
+
+There are 1 errors:
+
+1) some-test.test : An error test
+The file "./bin/some-program" was not found!
+
+---
+
+There are 1 failures:
+
+1) some-test.test : A failure test
+[exit code] 0, expected 1
+
+---
+
+There are 2 incomplete tests:
+
+1) some-test.test : An incomplete test
+2) some-test.test : Another incomplete test
+
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 1, Failed: 1, Incomplete: 2
+
+@endtest

@@ -318,6 +318,24 @@ void run_suites_in_passthrough_mode(
         }
         fprintf(output, "\n");
     }
+    if ((*tests_results)->incomplete_count > 0) {
+        unsigned int i, incomplete_number = 0;
+        if ((*tests_results)->error_count > 0 || (*tests_results)->failure_count > 0) {
+            fprintf(output, "---\n\n");
+        }
+        fprintf(
+            output,
+            "There are %u incomplete tests:\n\n",
+            (*tests_results)->incomplete_count
+        );
+        for (i = 0; i < (*tests_results)->results_count; ++i) {
+            struct abstract_test_result * test_result = (*tests_results)->results[i];
+            if (test_result->status == TEST_RESULT_STATUS_INCOMPLETE) {
+                show_incomplete_test_result(output, test_result, ++incomplete_number);
+            }
+        }
+        fprintf(output, "\n");
+    }
     if (no_summary) {
         print_summary_line(output, *tests_results);
         fprintf(output, "\n");
@@ -387,24 +405,26 @@ void print_final_summary(FILE * output, struct tests_results * results)
     unsigned int minutes = total_ms / 60000;
     unsigned int seconds = (total_ms % 60000) / 1000;
     unsigned int ms = total_ms % 1000;
-    bool has_failures = results->failure_count > 0 || results->error_count > 0 || results->broken_files_count > 0;
-    bool has_warnings = results->skipped_count > 0 || results->incomplete_count > 0;
+    bool has_failures = results->failure_count > 0
+        || results->error_count > 0
+        || results->broken_files_count > 0
+        || results->incomplete_count > 0;
 
     fprintf(output, "Time: %02u:%02u.%03u\n", minutes, seconds, ms);
 
     if (diff_use_colors) {
         if (has_failures) {
             fprintf(output, "\033[41;30m FAILED! \033[0m\n");
-        } else if (has_warnings) {
-            fprintf(output, "\033[43;30m OK, but some tests were skipped or incomplete! \033[0m\n");
+        } else if (results->skipped_count > 0) {
+            fprintf(output, "\033[43;30m OK, but some tests were skipped! \033[0m\n");
         } else {
             fprintf(output, "\033[42;30m OK! \033[0m\n");
         }
     } else {
         if (has_failures) {
             fprintf(output, "FAILED!\n");
-        } else if (has_warnings) {
-            fprintf(output, "OK, but some tests were skipped or incomplete!\n");
+        } else if (results->skipped_count > 0) {
+            fprintf(output, "OK, but some tests were skipped!\n");
         } else {
             fprintf(output, "OK!\n");
         }
