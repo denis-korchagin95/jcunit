@@ -380,6 +380,14 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
     if (args != NULL && args->len == 0) {
         jcunit_source_error(context->requirement->position, "The args cannot be empty for the 'whenRun' requirement!");
     }
+    if (args != NULL) {
+        char * rest = (char *)duplicate_cstring(args->value);
+        bool is_quote_closed = true;
+        while (is_quote_closed && take_argument(&rest, &is_quote_closed) != NULL);
+        if (!is_quote_closed) {
+            jcunit_source_error(context->requirement->position, "An unterminated quote in the args of the 'whenRun' requirement!");
+        }
+    }
     context->test->program_path = program;
     context->test->program_args = args;
     context->test->base.flags |= TEST_FLAG_HAS_WHEN;

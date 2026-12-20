@@ -1,4 +1,4 @@
 #!/bin/sh
 for arg in "$@"; do
-    echo "$arg"
+    printf '%s\n' "$arg"
 done

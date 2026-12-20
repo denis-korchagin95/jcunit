@@ -8,7 +8,7 @@
 
 #define CACHE_MAGIC "JCUNIT\0"
 #define CACHE_MAGIC_SIZE 8
-#define CACHE_VERSION 14
+#define CACHE_VERSION 15
 #define CACHE_FILENAME ".jcunit_cache"
 
 struct test_suite;

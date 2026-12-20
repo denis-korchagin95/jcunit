@@ -177,11 +177,11 @@ void try_to_run_program(
     }
 
     if (extra_args != NULL) {
-        char * token = strtok((char *)duplicate_cstring(extra_args), " \t");
-        while (token != NULL) {
+        char * rest = (char *)duplicate_cstring(extra_args), * argument;
+        bool is_quote_closed;
+        while ((argument = take_argument(&rest, &is_quote_closed)) != NULL) {
             /* it's replaced after the splitting, because the filename can contain spaces */
-            args[argc++] = has_file_placeholder ? replace_file_placeholders(token, filename) : token;
-            token = strtok(NULL, " \t");
+            args[argc++] = has_file_placeholder ? replace_file_placeholders(argument, filename) : argument;
         }
     }
     args[argc] = NULL;

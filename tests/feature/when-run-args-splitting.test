@@ -51,3 +51,55 @@
 --flag2
 
 @endtest
+
+@test("It should pass a quoted text as one argument")
+@whenRun("./testers/print-args.sh", args="-c 'first  second' --name='some name' a' 'b'	'c")
+@expectOutput("stdout")
+-c
+first  second
+--name=some name
+a b	c
+
+@endtest
+
+@test("It should pass an empty argument")
+@whenRun("./testers/print-args.sh", args="before '' after")
+@expectOutput("stdout")
+before
+
+after
+
+@endtest
+
+@test("It should pass quotes and keep the other backslashes")
+@whenRun("./testers/print-args.sh", args="it\'s '{\"key\": \"some value\"}' 'it'\''s' a\nb 'c\d' \\\"")
+@expectOutput("stdout")
+it's
+{"key": "some value"}
+it's
+a\nb
+c\d
+\\"
+
+@endtest
+
+@test("It should replace the file placeholder inside quotes")
+@given("reference", path="tests/fixtures/file with spaces.txt")
+@whenRun("./testers/print-args.sh", args="'the file: {{file}}'")
+@expectOutput("stdout")
+the file: tests/fixtures/file with spaces.txt
+
+@endtest
+
+@test("It should show an error on an unterminated quote in args")
+@given("file", filename="broken.test")
+@@test("Some test")
+@@whenRun("/bin/echo", args="don't")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/jcunit", args="--no-cache")
+@expectOutput("stderr")
+{{any}}/broken.test:2: An unterminated quote in the args of the 'whenRun' requirement!
+
+@endtest

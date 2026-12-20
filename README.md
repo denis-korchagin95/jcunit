@@ -121,6 +121,21 @@ A test with neither `@expectOutput` nor `@expectExitCode` is **incomplete**: its
 
 A test with `@shouldBeSkipped` is **skipped**, even if it is incomplete. Skipped tests do not change the exit code.
 
+### Arguments
+
+`args` of `@whenRun` are separated by spaces and tabs. Put an argument in single quotes to keep spaces in it, `''` is an empty argument:
+
+```text
+@test("sh runs a command")
+@whenRun("/bin/sh", args="-c 'echo \"$1\"' sh 'two  spaces'")
+@expectOutput("stdout")
+two  spaces
+
+@endtest
+```
+
+Write `"` as `\"` in any quoted string, and `'` as `\'` outside single quotes. Any other backslash is kept as is, e.g. `args="a\nb"` passes `a\nb`.
+
 ### Placeholders
 
 `{{any}}` in the content of `@expectOutput` matches any text, including an empty one and several lines. Use it for the parts of the output that change from run to run:

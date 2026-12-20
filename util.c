@@ -39,6 +39,39 @@ const char * duplicate_cstring(const char * src)
     return dest;
 }
 
+char * take_argument(char ** rest, bool * is_quote_closed)
+{
+    char * source = *rest, * argument, * dest;
+    bool is_quoted = false;
+
+    while (*source == ' ' || *source == '\t') {
+        ++source;
+    }
+    if (*source == '\0') {
+        return NULL;
+    }
+
+    argument = dest = source;
+
+    for (; *source != '\0' && (is_quoted || (*source != ' ' && *source != '\t')); ++source) {
+        if (*source == '\'') {
+            is_quoted = !is_quoted;
+            continue;
+        }
+        /* the other backslashes are kept, programs like printf need them */
+        if (!is_quoted && source[0] == '\\' && source[1] == '\'') {
+            ++source;
+        }
+        *dest++ = *source;
+    }
+
+    *rest = *source == '\0' ? source : source + 1;
+    *dest = '\0';
+    *is_quote_closed = !is_quoted;
+
+    return argument;
+}
+
 bool parse_number(const char * source, unsigned int max, unsigned int * number)
 {
     unsigned int result = 0;

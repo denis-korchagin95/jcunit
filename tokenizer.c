@@ -59,6 +59,14 @@ struct token * get_one_string(struct tokenizer_context * context, int ch)
         if (ch == '\n') {
             jcunit_source_error(get_current_position(context), "Newline inside the string!");
         }
+        if (ch == '\\') {
+            int next = get_one_char(context);
+            if (next == '"') {
+                ch = next;
+            } else {
+                unget_one_char(context, next);
+            }
+        }
         *w++ = (char)ch;
         ++len;
         ch = get_one_char(context);
