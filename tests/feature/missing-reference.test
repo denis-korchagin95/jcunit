@@ -1,0 +1,32 @@
+@test("It should show an error when the reference file does not exist")
+@given("file")
+
+@@test("Missing reference")
+@@given("reference", path="tests/fixtures/no such file.txt")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+tests/fixtures/no such file.txt
+
+@@endtest
+
+@@test("Reference to a directory")
+@@given("reference", path="tests/fixtures")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+tests/fixtures
+
+@@endtest
+
+@whenRun("./bin/jcunit", args="--no-cache --run-mode=detail {{file}}")
+@expectExitCode("2")
+@expectOutput("stdout")
+Test Suite: {{any}}
+         ERROR Missing reference
+The reference file "tests/fixtures/no such file.txt" was not found!
+          PASS Reference to a directory
+
+Time: {{any}}
+FAILED!
+Passed: 1, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@endtest

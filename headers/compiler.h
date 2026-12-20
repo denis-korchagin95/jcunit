@@ -40,7 +40,7 @@ struct abstract_test {
     struct test_suite * test_suite;
     unsigned int kind;
     unsigned int flags;
-    unsigned int timeout;              /* in seconds, it is set only with TEST_FLAG_HAS_TIMEOUT */
+    unsigned int timeout;              /* in seconds */
 };
 
 struct program_runner_test {
@@ -53,7 +53,7 @@ struct program_runner_test {
     struct string * program_args;
     struct string * expected_stdout;
     struct string * expected_stderr;
-    unsigned int expected_exit_code;   /* it is set only with TEST_FLAG_HAS_EXIT_CODE */
+    unsigned int expected_exit_code;
 };
 
 struct test_suite * compile_test_suite(struct source * source);

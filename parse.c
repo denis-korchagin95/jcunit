@@ -42,7 +42,7 @@ struct slist * parse_test_suite(struct tokenizer_context * context)
     struct token * token = peek_one_token(context);
 
     while (!is_token_eof(token)) {
-        if (is_token_newline(token)) { /* skip some newline between a tests */
+        if (is_token_newline(token)) {
             for(;;) {
                 token = get_one_token(context);
                 if (!is_token_newline(token)) {
@@ -114,7 +114,7 @@ void parse_requirement(
     parse_directive(context, &directive_parse_context);
     struct token * token = peek_one_token(context);
     if (is_token_directive(token)) {
-        return; /* no content for requirement */
+        return;
     }
     unsigned int oldmode = context->mode;
     context->mode = TOKENIZER_MODE_DIRECTIVE_AND_TEXT;

@@ -86,8 +86,6 @@ static void * cache_alloc(size_t size)
 }
 
 
-/* --- I/O helpers --- */
-
 static int write_uint32(FILE * f, uint32_t v)
 {
     return fwrite(&v, sizeof(v), 1, f) == 1;
@@ -103,8 +101,6 @@ static int write_uint64(FILE * f, uint64_t v)
     return fwrite(&v, sizeof(v), 1, f) == 1;
 }
 
-
-/* --- Buffer-based deserialization helpers --- */
 
 struct read_buffer {
     const unsigned char * data;
@@ -162,8 +158,6 @@ static struct string * buf_read_string_field(struct read_buffer * buf)
 }
 
 
-/* --- Serialization (FILE-based, for cache_save) --- */
-
 static int write_string_field(FILE * f, struct string * s)
 {
     if (s == NULL) {
@@ -211,8 +205,6 @@ static int serialize_test_suite(FILE * f, struct test_suite * suite)
     return 1;
 }
 
-
-/* --- Deserialization (buffer-based, for cache_lookup) --- */
 
 static struct test_suite * deserialize_test_suite(
     struct read_buffer * buf,
@@ -287,8 +279,6 @@ static struct test_suite * deserialize_test_suite(
 }
 
 
-/* --- Entries --- */
-
 static unsigned int find_slot(struct cache_store * store, const char * path)
 {
     unsigned int mask = store->slot_count - 1;
@@ -340,8 +330,6 @@ static struct cache_entry * add_entry(struct cache_store * store, const char * p
     return entry;
 }
 
-
-/* --- Reading and writing of the cache file --- */
 
 static bool read_cache_file(const char * path, struct read_buffer * buf)
 {
@@ -435,8 +423,6 @@ static bool should_be_saved(struct cache_entry * entry)
     return entry->is_used || stat(entry->path, &st) == 0;
 }
 
-
-/* --- Public API --- */
 
 struct cache_store * cache_load(const char * path)
 {

@@ -69,12 +69,12 @@ hello
 @endtest
 
 @test("It should pass a path with a space as one argument")
-@given("reference", path="/no/such dir/some file.txt")
+@given("reference", path="tests/fixtures/file with spaces.txt")
 @whenRun("./testers/print-args.sh", args="{{file}} --input={{file}} {{file}}:{{file}} --flag")
 @expectOutput("stdout")
-/no/such dir/some file.txt
---input=/no/such dir/some file.txt
-/no/such dir/some file.txt:/no/such dir/some file.txt
+tests/fixtures/file with spaces.txt
+--input=tests/fixtures/file with spaces.txt
+tests/fixtures/file with spaces.txt:tests/fixtures/file with spaces.txt
 --flag
 
 @endtest

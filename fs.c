@@ -147,3 +147,33 @@ const char * fs_resolve_path(const char * path)
     }
     return duplicate_cstring(resolved_path);
 }
+
+const char * fs_find_program(const char * name)
+{
+    const char * directory = getenv("PATH");
+    char * path;
+
+    if (directory == NULL || strchr(name, PATH_SEPARATOR) != NULL || fs_is_file_executable(name)) {
+        return name;
+    }
+
+    path = memory_blob_pool_alloc(&memory_pool, strlen(directory) + strlen(name) + 2);
+
+    for (;;) {
+        const char * end = strchr(directory, PATH_LIST_SEPARATOR);
+        size_t len = end != NULL ? (size_t)(end - directory) : strlen(directory);
+
+        if (len > 0) {
+            memcpy(path, directory, len);
+            path[len] = PATH_SEPARATOR;
+            strcpy(path + len + 1, name);
+            if (fs_is_file_executable(path)) {
+                return path;
+            }
+        }
+        if (end == NULL) {
+            return name;
+        }
+        directory = end + 1;
+    }
+}

@@ -16,7 +16,6 @@
 /* the paths of the Myers algorithm take about 2 * MAX_DIFFERENCES^2 bytes */
 #define MAX_DIFFERENCES (700)
 
-/* longer runs of identical lines are folded except the lines around the changes */
 #define MAX_UNFOLDED_LINES (10)
 #define CONTEXT_LINES (3)
 

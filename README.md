@@ -80,7 +80,7 @@ A test file contains one or more tests. Each test has:
 - `@test("name", timeout="5")` — test declaration with the time limit of its program in seconds; it overrides `--timeout`, `0` means no limit
 - `@given("file")` — input file content (follows on next lines)
 - `@given("none")` — no input file; the program is invoked without a file argument (the same as a test without `@given`)
-- `@given("reference", path="path/to/file.txt")` — use an existing file; the path is passed as-is as the first argument
+- `@given("reference", path="path/to/file.txt")` — use an existing file or directory; the path is passed as-is as the first argument, and the test ends with an error if nothing exists there
 - `@given("stdin")` — pipe content (follows on next lines) to the program's stdin; no file argument is passed
 - `@whenRun("./program")` — program to execute (with the given file as first argument if `@given("file")` or `@given("reference")`)
 - `@expectOutput("stdout")` or `@expectOutput("stderr")` — expected output (follows on next lines); without content, the output must be empty
@@ -91,6 +91,7 @@ The last newline of any content is dropped. If the output ends with a newline, l
 
 Omit `@given` or use `@given("none")` for testing programs that don't need input files (e.g. `--help` output).
 Use `@given("reference", path="...")` to test with an existing file without inlining its content.
+A program without `/` in its name, e.g. `@whenRun("grep")`, is searched for in the current directory and then in `PATH`. All relative paths start from the directory where `jcunit` was run.
 Use `@given("stdin")` for programs that read from standard input. Without it, the standard input is empty.
 
 A test fails when its program:

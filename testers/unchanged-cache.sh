@@ -1,5 +1,4 @@
 #!/bin/sh
-# Prints whether the cache file was written by the second run.
 jcunit="$(pwd)/bin/jcunit"
 fixtures="$(pwd)/tests/fixtures"
 dir=$(mktemp -d) || exit 1

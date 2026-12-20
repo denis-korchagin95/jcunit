@@ -1,5 +1,4 @@
 #!/bin/sh
-# Prints how many test files the cache file has after different runs.
 jcunit="$(pwd)/bin/jcunit"
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "${dir:?}"' EXIT

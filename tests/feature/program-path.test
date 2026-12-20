@@ -1,0 +1,19 @@
+@test("It should find a program by its name in PATH")
+@whenRun("echo", args="hello")
+@expectOutput("stdout")
+hello
+
+@endtest
+
+@test("It should prefer an executable file of the current directory")
+@whenRun("./testers/find-program.sh")
+@expectOutput("stdout")
+executable file: local
+not executable file: from PATH
+directory: from PATH
+no file: from PATH
+last in PATH: from PATH
+not in PATH: The file "some-program" was not found!
+no PATH: The file "some-program" was not found!
+
+@endtest

@@ -1,5 +1,4 @@
 #!/bin/sh
-# It prints the diff of 2000 lines with a few changes which are far from each other.
 file=$(mktemp) || exit 1
 trap 'rm -f "$file"' EXIT
 {

@@ -1,6 +1,4 @@
 #!/bin/sh
-# Usage: broken-files.sh <jcunit arguments>
-# Runs jcunit in a directory with tests/good.test and the broken tests/unknown.test and tests/unterminated.test.
 jcunit="$(pwd)/bin/jcunit"
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "${dir:?}"' EXIT

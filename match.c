@@ -80,7 +80,6 @@ static int match_placeholder_any(const char * pattern, unsigned int pattern_len,
 
     if (seg_len == 0) {
         if (*pattern_pos >= pattern_len) {
-            /* {{any}} at end of pattern - match rest of actual */
             *actual_pos = actual_len;
         }
         /* followed by another placeholder, consume minimum (zero) chars */

@@ -145,6 +145,7 @@ void try_to_run_program(
     int * exit_code,
     int * signal_number
 ) {
+    const char * program_path;
     char ** args;
     size_t extra_args_len = extra_args != NULL ? strlen(extra_args) : 0;
     int argc = 0;
@@ -185,31 +186,30 @@ void try_to_run_program(
     }
     args[argc] = NULL;
 
-    {
-        bool try_to_run = true;
+    program_path = fs_find_program(program);
 
-        if (!fs_is_file_exists(program)) {
-            stdout_output->error_code = ERROR_CODE_FILE_NOT_FOUND;
-            try_to_run = false;
-        }
-
-        if (try_to_run && !fs_is_file_executable(program)) {
-            stdout_output->error_code = ERROR_CODE_NOT_EXECUTABLE;
-            try_to_run = false;
-        }
-
-        if (try_to_run) {
-            *exit_code = child_process_run(
-                args[0],
-                args,
-                timeout,
-                stdin_input,
-                stdout_output,
-                stderr_output,
-                signal_number
-            );
-        }
+    if (!fs_is_file_exists(program_path)) {
+        stdout_output->error_code = ERROR_CODE_FILE_NOT_FOUND;
+        return;
     }
+    if (!fs_is_file_executable(program_path)) {
+        stdout_output->error_code = ERROR_CODE_NOT_EXECUTABLE;
+        return;
+    }
+    if (filename != NULL && !fs_is_file_exists(filename)) {
+        stdout_output->error_code = ERROR_CODE_GIVEN_NOT_FOUND;
+        return;
+    }
+
+    *exit_code = child_process_run(
+        program_path,
+        args,
+        timeout,
+        stdin_input,
+        stdout_output,
+        stderr_output,
+        signal_number
+    );
 }
 
 char * replace_file_placeholders(const char * arg, const char * filename)
@@ -361,7 +361,6 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
         test_result->error_code = stderr_output.error_code;
     }
 
-    /* store stderr for debugging display */
     if (stderr_output.len > 0) {
         test_result->stderr_output = make_string(stderr_output.buffer, stderr_output.len);
         test_result->is_stderr_truncated = stderr_output.error_code == ERROR_CODE_OUTPUT_TOO_LONG;
@@ -374,7 +373,6 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
 
     pass = true;
 
-    /* check stdout if expected */
     if (this_test->expected_stdout != NULL) {
         if (!is_test_passes(this_test->expected_stdout, &stdout_output)) {
             pass = false;
@@ -384,7 +382,6 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
         }
     }
 
-    /* check stderr if expected */
     if (this_test->expected_stderr != NULL) {
         if (!is_test_passes(this_test->expected_stderr, &stderr_output)) {
             pass = false;

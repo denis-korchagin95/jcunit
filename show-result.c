@@ -113,6 +113,13 @@ void print_program_runner_error(struct program_runner_test_result * test_result,
                 test_result->executable->value
             );
             break;
+        case ERROR_CODE_GIVEN_NOT_FOUND:
+            fprintf(
+                output,
+                "The reference file \"%s\" was not found!\n",
+                test_result->given_filename->value
+            );
+            break;
         case ERROR_CODE_READ_CHILD_DATA:
             fprintf(output, "Can't read the program data!\n");
             break;
