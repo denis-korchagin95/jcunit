@@ -6,7 +6,6 @@
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
-#include <assert.h>
 #include <limits.h>
 
 #include "headers/fs.h"
@@ -57,69 +56,87 @@ bool fs_check_extension(const char * path, const char * extension)
     return strcmp(extension, point) == 0;
 }
 
+static int compare_entries(const struct dirent ** left, const struct dirent ** right)
+{
+    return strcmp((*left)->d_name, (*right)->d_name);
+}
+
+static void append_path(struct list * paths, const char * path)
+{
+    struct path_list * new_path = memory_blob_pool_alloc(&memory_pool, sizeof(struct path_list));
+    list_init(&new_path->list_entry);
+    new_path->path = path;
+    list_append(paths, &new_path->list_entry);
+}
+
+static bool has_path(struct list * paths, const char * path)
+{
+    struct list * iterator;
+    for (iterator = paths->next; iterator != paths; iterator = iterator->next) {
+        if (strcmp(list_get_owner(iterator, struct path_list, list_entry)->path, path) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * context)
 {
-    struct path_list base_path;
-    base_path.path = path;
-
-    struct list queue;
-    list_init(&queue);
-
-    list_append(&queue, &base_path.list_entry);
-
-    struct path_list * current_path;
+    struct list queue, linked_directories;
     bool request_to_quit = false;
 
-    for (;;) {
-        if (request_to_quit || list_is_empty(&queue)) {
-            break;
+    list_init(&queue);
+    list_init(&linked_directories);
+    append_path(&queue, path);
+
+    while (!request_to_quit && !list_is_empty(&queue)) {
+        const char * directory = list_get_owner(list_shift(&queue), struct path_list, list_entry)->path;
+        uint32_t directory_len = strlen(directory);
+        struct dirent ** entries;
+        int i, entries_count = scandir(directory, &entries, NULL, compare_entries);
+
+        if (entries_count < 0) {
+            jcunit_fatal_error("Can't open directory \"%s\"!", directory);
         }
-        struct list *shifted = list_shift(&queue);
-        assert(shifted != NULL);
-        current_path = list_get_owner(shifted, struct path_list, list_entry);
 
-        DIR * dir = opendir(current_path->path);
-        if (dir == NULL) {
-            jcunit_fatal_error("Can't open directory \"%s\"!", current_path->path);
-        }
+        for (i = 0; i < entries_count; ++i) {
+            struct dirent * entry = entries[i];
+            bool is_dir = entry->d_type == DT_DIR, is_file = entry->d_type == DT_REG;
+            const char * entry_path;
 
-        uint32_t current_path_len = strlen(current_path->path);
-
-        for (;;) {
-            if (request_to_quit) {
-                break;
+            if (request_to_quit || strcmp(".", entry->d_name) == 0 || strcmp("..", entry->d_name) == 0) {
+                free(entry);
+                continue;
             }
-            struct dirent *dirent = readdir(dir);
-            if (dirent == NULL)
-                break;
-            if (dirent->d_type == DT_DIR) {
-                if (
-                    strncmp(".", dirent->d_name, dirent_namlen(dirent)) == 0
-                    || strncmp("..", dirent->d_name, dirent_namlen(dirent)) == 0
-                ) {
-                    continue;
+
+            entry_path = get_entry_path(directory, directory_len, entry, GET_ENTRY_PATH_ADD_PATH_SEPARATOR);
+
+            /* some file systems do not report the type */
+            if (entry->d_type == DT_LNK || entry->d_type == DT_UNKNOWN) {
+                entry_path = fs_resolve_path(entry_path);
+                if (entry_path != NULL && stat(entry_path, &st_buf) == 0) {
+                    is_dir = S_ISDIR(st_buf.st_mode);
+                    is_file = S_ISREG(st_buf.st_mode);
                 }
-                struct path_list * new_directory = memory_blob_pool_alloc(&memory_pool, sizeof(struct path_list));
-                list_init(&new_directory->list_entry);
-                new_directory->path = get_entry_path(current_path->path, current_path_len, dirent, GET_ENTRY_PATH_ADD_PATH_SEPARATOR);
-                list_append(&queue, &new_directory->list_entry);
-                continue;
+                /* a link can lead to its own parent */
+                if (is_dir) {
+                    if (has_path(&linked_directories, entry_path)) {
+                        is_dir = false;
+                    } else {
+                        append_path(&linked_directories, entry_path);
+                    }
+                }
             }
-            if (dirent->d_type != DT_REG) {
-                continue;
-            }
-            char * file_entry_path = get_entry_path(current_path->path, current_path_len, dirent, GET_ENTRY_PATH_ADD_PATH_SEPARATOR);
-            unsigned int fs_flags = 0;
-            request_to_quit = !read_dir_func(file_entry_path, context, &fs_flags);
-            if ((fs_flags & FS_FLAG_USE_PATH) == 0) {
-                file_entry_path = NULL;
-            }
-        }
 
-        if (current_path != &base_path) {
-            current_path = NULL;
+            if (is_dir) {
+                append_path(&queue, entry_path);
+            } else if (is_file) {
+                unsigned int fs_flags = 0;
+                request_to_quit = !read_dir_func(entry->d_name, entry_path, context, &fs_flags);
+            }
+            free(entry);
         }
-        (void) closedir(dir);
+        free(entries);
     }
 }
 

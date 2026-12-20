@@ -51,6 +51,8 @@ You can also pass a directory to run all `.test` files in it:
 jcunit ./tests
 ```
 
+Files run in the order of their names (byte by byte, so `10.test` goes before `2.test`), files of nested directories run after the files of the directory itself. Symbolic links to files and directories are followed, a file reachable by several paths runs once, broken links are ignored.
+
 ## Usage
 
 ```

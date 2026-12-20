@@ -9,8 +9,8 @@ FAILED!
 Passed: 2, Skipped: 0, Errors: 2, Failed: 0, Incomplete: 0
 
 @expectOutput("stderr")
-{{any}}/tests/{{any}}.test:{{any}}
-{{any}}/tests/{{any}}.test:{{any}}
+{{any}}/tests/unknown.test:2: {{any}}
+{{any}}/tests/unterminated.test:8: {{any}}
 
 @endtest
 

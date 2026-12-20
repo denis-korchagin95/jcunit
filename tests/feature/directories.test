@@ -1,0 +1,32 @@
+@test("It should sort the files by name and follow each link only once")
+@whenRun("./testers/walk-directory.sh")
+@expectOutput("stdout")
+Test Suite: 10.test
+          PASS 10
+
+Test Suite: 2.test
+          PASS 2
+
+Test Suite: B.test
+          PASS B
+
+Test Suite: a.test
+          PASS a
+
+Test Suite: c.test
+          PASS c
+
+Test Suite: file.txt
+          PASS linked file
+
+Test Suite: e.test
+          PASS a-dir/e
+
+Test Suite: d.test
+          PASS b-dir/d
+
+Test Suite: inner.test
+          PASS file in the linked directory
+
+
+@endtest

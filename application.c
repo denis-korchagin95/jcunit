@@ -30,7 +30,7 @@ typedef void test_mode_func(
     FILE * output
 );
 
-static bool fetch_directory_sources(const char * source_path, void * data, unsigned int * flags);
+static bool fetch_directory_sources(const char * name, const char * source_path, void * data, unsigned int * flags);
 static void fetch_one_source(const char * source_path, struct slist *** end_sources, unsigned int * flags);
 static void sources_cache_add(const char * source_path);
 static void run_suites_in_detail_mode(
@@ -86,9 +86,9 @@ void fetch_sources(int argc, char * argv[], struct slist * sources)
     }
 }
 
-bool fetch_directory_sources(const char * source_path, void * data, unsigned int * flags)
+bool fetch_directory_sources(const char * name, const char * source_path, void * data, unsigned int * flags)
 {
-    if (!fs_check_extension(source_path, ".test")) {
+    if (!fs_check_extension(name, ".test")) {
         return true;
     }
     fetch_one_source(source_path, data, flags);
